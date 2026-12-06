@@ -15,6 +15,8 @@ Matches the R package `ezrsurvey` 0.8.0.
   code order, scales labelled only at their ends stay numeric, and the question wording is in
   `frame.attrs["labels"]`, because pandas columns carry no attributes. `factors` and `numbers`
   overrule the rule for the columns you name.
+* `plot_nps()` labels detractors, passives and promoters with the shares `calc_nps()` reports.
+  The labels were the sums of the rounded bars, which could be a point off.
 
 # ezrsurvey for Python 0.7.1 (unreleased)
 

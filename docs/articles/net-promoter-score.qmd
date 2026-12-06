@@ -88,9 +88,6 @@ coloured by group, with the score in the title.
 ez.plot_nps(survey, "nps_value")
 ```
 
-The group shares on the chart are the sums of the rounded bars, so they can
-differ by a point from the table.
-
 `plot_nps_gauge()` takes the score alone and marks it on a scale from -100 to
 100.
 

@@ -132,6 +132,15 @@ def test_each_nps_callout_is_centred_over_its_bars():
     assert callout_x(chart, "PROMOTER") == 10.5
 
 
+def test_the_nps_callouts_carry_the_shares_calc_nps_reports():
+    chart = ez.plot_nps(ez.podracing_survey, "nps_value")
+    callouts = [layer.geom.aes_params.get("label") for layer in chart.layers]
+    callouts = [label for label in callouts if isinstance(label, str)]
+    nps = ez.calc_nps(ez.podracing_survey, "nps_value", weights=False).iloc[0]
+    for column, word in [("pct_detractors", "DETRACTOR"), ("pct_passives", "PASSIVE"), ("pct_promoters", "PROMOTER")]:
+        assert any(label.startswith(f"{nps[column]:.0f}% {word}") for label in callouts)
+
+
 def test_plot_nps_builds_and_reports_a_score():
     chart = ez.plot_nps(ez.podracing_survey, "nps_value")
     assert builds(chart)

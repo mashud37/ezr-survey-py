@@ -775,8 +775,9 @@ def plot_nps(data=None, value=None, title=None):
     if not numbers:
         raise ValueError(f"No valid 0-10 values in '{col_name}'.")
     table = nps_distribution(numbers)
-    score = r_round(r_mean(nps_group(numbers).astype(float)) * 100)
-    shares = {group: r_sum(table.loc[table["group"] == group, "pct"]) for group in ("-1", "0", "1")}
+    groups = nps_group(numbers).astype(float)
+    score = r_round(r_mean(groups) * 100)
+    shares = {group: r_round(r_mean((groups == float(group)).astype(float)) * 100) for group in ("-1", "0", "1")}
     top = nice_max(table["pct"], unit=5) + 12
     table["score_"] = factor([str(value) for value in table["nps_value"]], levels=[str(value) for value in range(11)]).values
     table["bar_label_"] = [f"{character_value(pct)}%" for pct in table["pct"]]
