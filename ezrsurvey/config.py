@@ -43,7 +43,7 @@ DEFAULTS = {
     "brand_template_docx": None,
     "progress": "auto",
     "confirm": "auto",
-    "output_dir": "ezrsurvey-outputs",
+    "output_dir": ".",
 }
 
 SESSION_OPTIONS = {}
@@ -58,7 +58,7 @@ PROFILE_TEMPLATE = [
     "# current_year: 2026      # reference year for age -> cohort",
     "# progress: auto          # auto | true | false: per-item progress lines",
     "# confirm: auto           # auto | true | false: confirm an automatic variable selection",
-    "# output_dir: ezrsurvey-outputs   # folder a bare output file name lands in",
+    "# output_dir: outputs     # folder a bare output file name lands in",
     "# na_answers:",
     "#   - Prefer not to answer",
     "#   - Don't know",
@@ -150,10 +150,13 @@ def ezrsurvey_options(**options):  # lint-style: ignore FN001
     - ``confirm``: whether a call that picks its own variables shows the
       selection and waits for a yes before a long run. "auto" (default) asks in
       an interactive session and never in a script.
-    - ``output_dir``: folder that a bare output file name lands in, created on
-      demand (default "ezrsurvey-outputs"). A path that names a directory
-      ("./chart.png", "charts/chart.png", anything absolute) is written exactly
-      where it says. Set to "." to put bare names back in the working directory.
+    - ``output_dir``: folder that a bare output file name is written into,
+      created on demand. The default "." writes it where it is named: in the
+      working directory. Set a folder, say "outputs", and
+      ``save_plot(p, "chart.png")`` writes ``outputs/chart.png``, so a script's
+      results collect in one place. A path that names a directory
+      ("./chart.png", "charts/chart.png", anything absolute) is always written
+      exactly where it says.
 
     Options last for the session. Reading returns every recognised option's
     current effective value; setting returns the previous values, so you can
@@ -283,7 +286,13 @@ def load_ezrsurvey_profile(path=None, quiet=True):
 
     Examples
     --------
-    >>> load_ezrsurvey_profile("~/.ezrsurvey.yml", quiet=False)  # doctest: +SKIP
+    >>> import tempfile
+    >>> tmp = os.path.join(tempfile.mkdtemp(), "profile.yml")
+    >>> with open(tmp, "w") as handle:
+    ...     _ = handle.write("pct_axis_max: 100")
+    >>> load_ezrsurvey_profile(tmp, quiet=False)
+    >>> ezrsurvey_options()["pct_axis_max"]
+    >>> reset_ezrsurvey_options()
     """
     from .orders import apply_orders_config
 
@@ -344,8 +353,10 @@ def use_ezrsurvey_profile(path=None, overwrite=False):
 
     Examples
     --------
-    >>> use_ezrsurvey_profile()  # doctest: +SKIP
-    >>> use_ezrsurvey_profile("~/.ezrsurvey.yml")  # doctest: +SKIP
+    >>> import tempfile
+    >>> tmp = os.path.join(tempfile.mkdtemp(), "profile.yml")
+    >>> use_ezrsurvey_profile(tmp)
+    >>> open(tmp).read().splitlines()[:6]
     """
     path = user_profile_path() if path is None else os.path.expanduser(str(path))
     if os.path.exists(path) and not overwrite:
@@ -391,7 +402,9 @@ def edit_ezrsurvey_profile(path=None):
 
     Examples
     --------
-    >>> edit_ezrsurvey_profile()  # doctest: +SKIP
+    >>> import tempfile
+    >>> tmp = os.path.join(tempfile.mkdtemp(), "profile.yml")
+    >>> edit_ezrsurvey_profile(tmp)
     """
     if path is None:
         existing = [candidate for candidate in ezrsurvey_profile_paths() if os.path.exists(candidate)]
@@ -434,9 +447,12 @@ def save_ezrsurvey_profile(path=None, include_options=True, include_orders=True)
 
     Examples
     --------
-    >>> register_order("education", ["low", "mid", "high"], vars="demo_edu")  # doctest: +SKIP
-    >>> ezrsurvey_options(pct_axis_max=100)  # doctest: +SKIP
-    >>> save_ezrsurvey_profile()  # doctest: +SKIP
+    >>> import tempfile
+    >>> ezrsurvey_options(pct_axis_max=100)
+    >>> tmp = os.path.join(tempfile.mkdtemp(), "profile.yml")
+    >>> save_ezrsurvey_profile(tmp, include_orders=False)
+    >>> open(tmp).read().splitlines()
+    >>> reset_ezrsurvey_options()
     """
     import yaml
 

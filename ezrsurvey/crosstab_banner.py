@@ -8,7 +8,7 @@ import pickle
 import numpy as np
 import pandas as pd
 
-from .auto_select import col_kind, detect_multiselect, multiselect_label
+from .auto_select import col_kind, detect_multiselect, is_indicator, multiselect_label
 from .coerce import ensure_numeric
 from .confirm import confirm_lines, confirm_on, confirm_selection
 from .crosstab import crosstab_long
@@ -157,34 +157,43 @@ def banner_block_num(data, variable, settings):
     return {"rows": rows, "item_levels": list(which)}
 
 
-def banner_block_multi(data, prefix, settings):
-    """One check-all-that-apply question: each option's share of the respondents who ticked any."""
+def banner_block_multi(data, prefix, members, settings):
+    """One check-all-that-apply question: each option's share of the respondents who ticked any.
+
+    The block is tabulated from its own member columns, with the banner column
+    copied in under a private name, so a banner column that is itself a member
+    is not reshaped away, and no unrelated column sharing the prefix is pulled in.
+    """
     value_column = "n" if settings["cell"] == "count" else "pct"
     drop = settings["drop"]
     digits = settings["pct_digits"]
     label = multiselect_label(prefix)
-    overall = calc_percentage_multi(data, prefix, drop=drop, digits=digits)
+    block = data[members].copy()
+    overall = calc_percentage_multi(block, prefix, drop=drop, digits=digits)
     item_levels = list(as_character(overall["option"]))
     rows = []
     for item, value in zip(item_levels, overall[value_column]):
         rows.append({"variable": label, "item": item, "group": ".overall", "group_item": "Overall", "value": value})
     for group in settings["col_vars"]:
-        table = calc_percentage_multi(data, prefix, by=group, drop=drop, digits=digits)
+        by_frame = block.copy()
+        by_frame[".banner_by"] = as_character(na_blank(data[group]))
+        table = calc_percentage_multi(by_frame, prefix, by=".banner_by", drop=drop, digits=digits)
         seen = {}
-        for item, group_item, value in zip(as_character(table["option"]), as_character(table[group]), table[value_column]):
+        for item, group_item, value in zip(as_character(table["option"]), as_character(table[".banner_by"]), table[value_column]):
             seen[(item, group_item)] = value
         rows.extend(fill_grid(label, group, item_levels, settings["group_levels"][group], seen))
     return {"rows": rows, "item_levels": item_levels}
 
 
-def banner_assemble_wide(long, row_keys, col_vars, group_levels, total):
+def banner_assemble_wide(long, row_keys, settings):
     """Spread the long banner into the master table, recording each column's group in attrs."""
     specs = []
-    if total:
+    if settings["total"]:
         specs.append({"group": "Overall", "label": "Overall", "source": ".overall", "group_item": "Overall"})
-    for group in col_vars:
-        for group_item in group_levels[group]:
-            specs.append({"group": group, "label": group_item, "source": group, "group_item": group_item})
+    for group in settings["col_vars"]:
+        for group_item in settings["group_levels"][group]:
+            spanner = settings["group_label"][group]
+            specs.append({"group": spanner, "label": group_item, "source": group, "group_item": group_item})
     labels = [spec["label"] for spec in specs]
     col_names = make_unique(labels, sep=" ")
     lookup = {}
@@ -225,7 +234,12 @@ def block_members(multi):
 
 
 def banner_auto_select(data, max_levels):
-    """The default questions and groups when the caller names none, and what was skipped."""
+    """The default questions and groups when the caller names none, and what was skipped.
+
+    Binary-encoded columns (one option label or blank), in a multi-select block
+    or on their own, are banner groups. A lone one is never a stub, where every
+    cell would read 100.
+    """
     multi = detect_multiselect(data)
     consumed = block_members(multi)
     names = [str(name) for name in data.columns]
@@ -235,14 +249,17 @@ def banner_auto_select(data, max_levels):
             kind = col_kind(data[name])
             kind["name"] = name
             kinds.append(kind)
-    cols = []
+    grouping = []
     rows = []
     for kind in kinds:
         small = kind["nd"] <= max_levels
         if kind["kind"] in ("categorical", "numeric") and small:
-            cols.append(kind["name"])
+            grouping.append(kind["name"])
         if kind["kind"] == "numeric" or (kind["kind"] == "categorical" and small):
             rows.append(kind["name"])
+    lone = [kind["name"] for kind in kinds if is_indicator(data[kind["name"]])]
+    grouping = grouping + consumed + lone
+    cols = [name for name in names if name in grouping]
     used = set(consumed) | set(cols) | set(rows)
     skipped = [name for name in names if name not in used]
     return {"rows": rows, "cols": cols, "multi": multi, "skipped": skipped}
@@ -323,7 +340,10 @@ def clear_checkpoints():
 
     Examples
     --------
-    >>> clear_checkpoints()  # doctest: +SKIP
+    >>> import tempfile
+    >>> from unittest import mock
+    >>> with mock.patch.dict(os.environ, {"R_USER_CACHE_DIR": tempfile.mkdtemp()}):
+    ...     clear_checkpoints()
     """
     files = glob.glob(str(r_user_dir("cache") / "banner-*.pkl"))
     for path in files:
@@ -349,6 +369,15 @@ def group_levels_for(d_all, col_vars, na_rm, drop, weights):
     return levels
 
 
+def spanner_labels(data, col_vars):
+    """Each banner column's spanner: the members of a multi-select block share one, named after the block."""
+    labels = {name: name for name in col_vars}
+    for prefix, members in detect_multiselect(data, col_vars).items():
+        for name in members:
+            labels[name] = multiselect_label(prefix)
+    return labels
+
+
 def stub_specs(data, row_singles, multi):
     """The stub questions in column order: single variables and multi-select blocks."""
     names = [str(name) for name in data.columns]
@@ -356,14 +385,15 @@ def stub_specs(data, row_singles, multi):
     for name in row_singles:
         specs.append({"type": "single", "label": name, "pos": names.index(name)})
     for prefix, members in multi.items():
-        specs.append({"type": "multi", "label": prefix, "pos": min(names.index(name) for name in members)})
+        position = min(names.index(name) for name in members)
+        specs.append({"type": "multi", "label": prefix, "members": members, "pos": position})
     return sorted(specs, key=lambda spec: spec["pos"])
 
 
 def build_block(data, d_all, spec, settings):
     """One question's block, by its kind: multi-select, numeric statistics, or categorical percentages."""
     if spec["type"] == "multi":
-        return banner_block_multi(data, spec["label"], settings)
+        return banner_block_multi(data, spec["label"], spec["members"], settings)
     if banner_is_numeric(data, spec["label"], settings["cell"]):
         return banner_block_num(data, spec["label"], settings)
     return banner_block_cat(d_all, spec["label"], settings)
@@ -478,7 +508,7 @@ def banner_output(state, settings, long, flextable):
         if not settings["total"]:
             long_frame = long_frame[long_frame["group"] != "Overall"].reset_index(drop=True)
         return long_frame
-    wide = banner_assemble_wide(long_frame, row_keys, settings["col_vars"], settings["group_levels"], settings["total"])
+    wide = banner_assemble_wide(long_frame, row_keys, settings)
     if flextable:
         return banner_table(wide)
     return wide
@@ -525,8 +555,11 @@ def crosstab_banner(  # lint-style: ignore FN001,FN003
     yes before starting the run (see `confirm`). Check-all-that-apply blocks
     are recognised as one multi-select stub question and tabulated with
     `calc_percentage_multi()`, whose base is the respondents who picked any
-    option (so those rows can sum past 100); they appear as stubs only and are
-    unweighted.
+    option (so those rows can sum past 100); those stub rows are unweighted.
+    Across the top, a binary-encoded column gives one column of the respondents
+    who ticked it, and the columns of a multi-select block share one spanner
+    named after the block. Those columns overlap, since a respondent can tick
+    several. A lone binary column is used across the top only, never as a stub.
 
     A full every-variable banner is one `crosstab()` per question per grouping
     variable, so a wide survey takes a while. In an interactive session it
@@ -575,6 +608,9 @@ def crosstab_banner(  # lint-style: ignore FN001,FN003
     max_levels : int
         When `rows` / `cols` are omitted, the largest number of distinct answers
         a categorical variable may have to be used automatically (default 20).
+        Bigger categorical variables, identifier columns and free-text are
+        skipped; numeric scales are always kept as stub rows, and
+        binary-encoded columns (an option label or blank) as banner groups.
     long : bool
         If True, return the tidy long form (``variable``, ``item``, ``group``,
         ``group_item``, ``value``). Default False.
@@ -638,6 +674,7 @@ def crosstab_banner(  # lint-style: ignore FN001,FN003
         "digits": digits,
         "pct_digits": 0 if digits is None else digits,
         "num_digits": 2 if digits is None else digits,
+        "group_label": spanner_labels(data, chosen["col_vars"]),
     }
     specs = stub_specs(data, chosen["row_singles"], chosen["multi"])
     if not confirm_banner(chosen, specs, max_levels, confirm):

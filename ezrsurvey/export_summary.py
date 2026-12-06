@@ -11,7 +11,6 @@ from .coerce import ensure_numeric
 from .confirm import confirm_lines, confirm_on, confirm_selection
 from .dataset import resolve_data_dots
 from .export import (
-    default_output_path,
     require_xlsxwriter,
     resolve_output_path,
     sanitize_sheet_names,
@@ -159,11 +158,9 @@ def export_summary_xlsx(  # lint-style: ignore FN001
     *columns : str or selector
         Variables to summarise, one worksheet per question. If omitted, every
         question is written.
-    path : str, optional
-        Output .xlsx path. None (default) writes ``summary.xlsx``. A bare file
-        name lands in ``ezrsurvey-outputs/`` (created on demand); a path naming
-        a directory ("./x.xlsx", "charts/x.xlsx", anything absolute) is used
-        exactly as given. See the ``output_dir`` option.
+    path : str
+        Output .xlsx path. A bare file name is written to the
+        working directory, or into the folder set by the ``output_dir`` option.
     by : str or list of str, optional
         Grouping column(s) for the tables. The chart is always the ungrouped
         distribution.
@@ -199,6 +196,8 @@ def export_summary_xlsx(  # lint-style: ignore FN001
     >>> path = os.path.join(tempfile.mkdtemp(), "summary.xlsx")
     >>> export_summary_xlsx(podracing_survey, "demo_gender", "satis_return", "nps_value", path=path)
     """
+    if path is None:
+        raise ValueError('Name the workbook to write, e.g. path = "summary.xlsx".')
     require_xlsxwriter("Exporting a summary workbook")
     resolved = resolve_data_dots(data, columns)
     data = resolved["data"]
@@ -213,7 +212,7 @@ def export_summary_xlsx(  # lint-style: ignore FN001
         message("Cancelled. Nothing was written.")
         return None
     settings = {"by": by, "sort": sort, "digits": digits, "weights": weights, "chart": chart, "width": width, "height": height}
-    path = resolve_output_path(path if path is not None else default_output_path("summary", "xlsx"))
+    path = resolve_output_path(path)
     sheets = sanitize_sheet_names([spec["label"] for spec in specs])
     progress_plan(f"Summary workbook: {len(specs)} question(s)", [spec["label"] for spec in specs])
     run = progress_start(len(specs))

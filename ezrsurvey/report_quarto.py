@@ -62,13 +62,9 @@ def scaffold_report(format="pptx", path=None, title="Survey Report", author=None
     format : str
         Output format: one of `list_report_templates()` ("pptx", "html", "pdf",
         "docx"). Default "pptx".
-    path : str, optional
-        Destination .qmd path. None (default) writes
-        ``survey-report-<format>.qmd``. A bare file name lands in
-        ``ezrsurvey-outputs/`` (created on demand), so the scaffold sits where
-        its rendered output will; a path naming a directory ("./x.qmd",
-        "reports/x.qmd", anything absolute) is used exactly as given. See the
-        ``output_dir`` option.
+    path : str
+        Destination .qmd path. A bare file name is written to the
+        working directory, or into the folder set by the ``output_dir`` option.
     title : str
         Title inserted into the template's YAML header.
     author : str, optional
@@ -96,11 +92,13 @@ def scaffold_report(format="pptx", path=None, title="Survey Report", author=None
     >>> path = os.path.join(tempfile.mkdtemp(), "report.qmd")
     >>> scaffold_report("html", path=path, title="Q2 Customer Survey")
     """
+    if path is None:
+        raise ValueError('argument "path" is missing, with no default')
     format = match_arg(format, REPORT_FORMATS)
     source = TEMPLATE_FOLDER / f"report-{format}.qmd"
     if not source.exists():
         raise ValueError(f"No bundled template for format '{format}'.")
-    path = resolve_output_path(path if path is not None else f"survey-report-{format}.qmd")
+    path = resolve_output_path(path)
     if os.path.exists(path) and not overwrite:
         raise ValueError(f"'{path}' already exists. Use overwrite=True to replace it.")
     if format in ("pptx", "docx") and reference_doc is None:
@@ -121,7 +119,7 @@ def scaffold_report(format="pptx", path=None, title="Survey Report", author=None
     return path
 
 
-def example_report(dir="ezrsurvey-example", overwrite=False):
+def example_report(dir, overwrite=False):
     """Copy the worked example report into a folder.
 
     Drops the package's complete worked example next to your data: a full
@@ -136,8 +134,7 @@ def example_report(dir="ezrsurvey-example", overwrite=False):
     Parameters
     ----------
     dir : str
-        Destination folder. Default "ezrsurvey-example" in the working
-        directory; created if missing.
+        Destination folder, created if missing.
     overwrite : bool
         Overwrite existing files of the same names. Default False.
 

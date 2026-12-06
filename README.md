@@ -3,7 +3,7 @@
 > **This is the Python port of the R package
 > [`ezrsurvey`](https://github.com/mashud37/ezr-research/tree/main/ezr-survey).** The R package
 > is the original and the specification: every function here has the same name, arguments,
-> defaults and results as its R counterpart. The port tracks R version 0.7.0.
+> defaults and results as its R counterpart. The port tracks R version 0.7.1.
 
 `ezrsurvey` turns the things consumer-survey analysts do over and over into single-line helpers:
 loading and stacking survey exports, turning questions into percentages, recoding rating and Net
@@ -76,10 +76,10 @@ ez.ipm_model(survey, "nps_value", "ratings_").pipe(ez.plot_ipm)
 # 5. Survey precision diagnostics
 ez.diagnose(survey, "demo_gender", ez.starts_with("ratings_"))
 
-# 6. Quick saves; a bare name lands in ezrsurvey-outputs/
+# 6. Quick saves, format inferred from the extension
 ez.calc_percentage(survey, "demo_gender").pipe(ez.save_data, "gender.xlsx")
 ez.save_plot(ez.plot_bars(ez.calc_percentage(survey, "demo_gender")), "gender.svg")
-ez.export_summary_xlsx(survey, "demo_gender", "satis_return", "nps_value")
+ez.export_summary_xlsx(survey, "demo_gender", "satis_return", "nps_value", path="summary.xlsx")
 ```
 
 ## From R to Python
@@ -105,11 +105,9 @@ style.
 
 ## Where output goes
 
-Every save writes into an `ezrsurvey-outputs/` folder in the working directory, created on demand,
-and the first save of a session says so. A path that names a directory is used exactly as written:
-`"./nps.png"` for the working directory, `"charts/nps.png"` for a folder of your own, or any
-absolute path. `ez.ezrsurvey_options(output_dir=".")` puts bare names back in the working
-directory.
+Every save writes the file you name, where you name it: `"nps.png"` in the working directory,
+`"charts/nps.png"` in a folder created for it. To collect bare names in one folder, set
+`ez.ezrsurvey_options(output_dir="outputs")`, for a session or in your profile.
 
 ## Layout
 

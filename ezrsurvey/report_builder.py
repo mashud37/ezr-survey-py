@@ -8,7 +8,7 @@ from pathlib import Path
 import pandas as pd
 
 from .config import ezrsurvey_default
-from .export import default_output_path, is_ggplot, resolve_output_path
+from .export import is_ggplot, resolve_output_path
 from .rbase import character_value, is_missing, match_arg, r_round, r_sort, warn
 
 TEMPLATE_FOLDER = Path(__file__).resolve().parent / "templates"
@@ -345,6 +345,9 @@ def report_new(format="pptx", template=None, style="elevated", slide_numbers=Tru
     Examples
     --------
     >>> doc = report_new("pptx")
+    >>> from importlib.resources import files
+    >>> own = str(files("ezrsurvey") / "templates" / "ezrsurvey-16x9-plain.pptx")
+    >>> doc = report_new("pptx", template=own)
     """
     format = match_arg(format, FORMATS)
     style = match_arg(style, STYLES)
@@ -837,24 +840,21 @@ def report_title_slide(doc, title, subtitle=None, layout=None, master=None):
     return doc
 
 
-def report_save(doc, path=None):
+def report_save(doc, path):
     """Save a report to disk.
 
     Writes a deck or document built with `report_new()` and the ``report_*``
     verbs, and returns the path it used. The format follows the document, not
-    the file name: a deck writes .pptx and a Word document writes .docx, which
-    is why `path` may be left out entirely.
+    the file name: a deck is written as PowerPoint and a Word document as Word,
+    so give `path` the matching .pptx or .docx extension.
 
     Parameters
     ----------
     doc : pptx.Presentation or docx.Document
         A document from `report_new()`.
-    path : str, optional
-        Output file path (.pptx or .docx). None (default) writes
-        ``report.pptx`` / ``report.docx``. A bare file name lands in
-        ``ezrsurvey-outputs/`` (created on demand); a path naming a directory
-        ("./x.pptx", "charts/x.pptx", anything absolute) is used exactly as
-        given. See the ``output_dir`` option.
+    path : str
+        Output file path (.pptx or .docx). A bare file name is written to the
+        working directory, or into the folder set by the ``output_dir`` option.
 
     Returns
     -------
@@ -872,7 +872,6 @@ def report_save(doc, path=None):
     >>> report_save(report_add_slide(report_new("pptx"), "Hi"), path)
     """
     check_doc(doc)
-    ext = "pptx" if is_pptx(doc) else "docx"
-    path = resolve_output_path(path if path is not None else default_output_path("report", ext))
+    path = resolve_output_path(path)
     doc.save(path)
     return path

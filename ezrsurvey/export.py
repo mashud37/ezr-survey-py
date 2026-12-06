@@ -1,4 +1,4 @@
-"""Save charts and tables to disk, routing every written file through one output-folder rule. A bare file name lands in the outputs folder so a session's results collect together."""
+"""Save charts and tables to disk, routing every written file through one output-folder rule."""
 
 import os
 
@@ -18,15 +18,13 @@ def file_ext(path):
     return os.path.splitext(str(path))[1].lstrip(".").lower()
 
 
-def default_output_path(name, ext):
-    return f"{name}.{ext}"
-
-
 def resolve_output_path(path):
-    """Where a file actually gets written: a bare name goes into the outputs folder.
+    """Where a file actually gets written.
 
-    A path that names a directory ("./out.pptx", "charts/x.png", anything
-    absolute) is taken exactly as written. The folder is created if missing.
+    A bare file name is written where it is, unless the user has set the
+    ``output_dir`` option, in which case it goes into that folder, created if
+    missing. A path that names a directory ("./out.pptx", "charts/x.png",
+    anything absolute) is taken exactly as written.
     """
     path = str(path)
     folder = ezrsurvey_default("output_dir")
@@ -58,7 +56,7 @@ def is_ggplot(value):
     return isinstance(value, ggplot)
 
 
-def save_plot(plot, path=None, width=PLOT_WIDTH, height=PLOT_HEIGHT, dpi=PLOT_DPI, bg="transparent", **kwargs):  # lint-style: ignore FN003
+def save_plot(plot, path, width=PLOT_WIDTH, height=PLOT_HEIGHT, dpi=PLOT_DPI, bg="transparent", **kwargs):  # lint-style: ignore FN003
     """Quick-save a plot to PNG, SVG or PDF.
 
     A thin, pipe-friendly wrapper around plotnine's ``ggplot.save()`` that picks
@@ -70,12 +68,10 @@ def save_plot(plot, path=None, width=PLOT_WIDTH, height=PLOT_HEIGHT, dpi=PLOT_DP
     ----------
     plot : plotnine.ggplot
         A plotnine chart.
-    path : str, optional
+    path : str
         Output path; the extension sets the format (.png, .svg, .pdf, .jpg,
-        .jpeg, .tiff). None (default) writes ``plot.png``. A bare file name lands
-        in ``ezrsurvey-outputs/`` (created on demand); a path naming a directory
-        ("./x.png", "charts/x.png", anything absolute) is used exactly as given.
-        See the ``output_dir`` option.
+        .jpeg, .tiff). A bare file name is written to the
+        working directory, or into the folder set by the ``output_dir`` option.
     width, height : float
         Size in inches. Default 8 x 4.5.
     dpi : int
@@ -105,7 +101,7 @@ def save_plot(plot, path=None, width=PLOT_WIDTH, height=PLOT_HEIGHT, dpi=PLOT_DP
     """
     if not is_ggplot(plot):
         raise ValueError("`plot` must be a ggplot object.")
-    path = resolve_output_path(path if path is not None else default_output_path("plot", "png"))
+    path = resolve_output_path(path)
     facecolor = "none" if bg == "transparent" else bg
     plot.save(path, width=width, height=height, dpi=dpi, units="in", verbose=False, facecolor=facecolor, **kwargs)
     return plot
@@ -143,7 +139,7 @@ def write_xlsx(sheets, path):
             frame.to_excel(writer, sheet_name=name, index=False)
 
 
-def save_data(data, path=None, na="", **kwargs):
+def save_data(data, path, na="", **kwargs):
     """Quick-save a table to CSV, TSV or XLSX.
 
     A pipe-friendly one-liner for dropping a summary table to disk. The format is
@@ -159,12 +155,9 @@ def save_data(data, path=None, na="", **kwargs):
     ----------
     data : pandas.DataFrame or dict of DataFrame
         A data frame, or (for .xlsx) a dict of them keyed by sheet name.
-    path : str, optional
-        Output path; the extension sets the format (.csv, .tsv, .xlsx). None
-        (default) writes ``data.csv``. A bare file name lands in
-        ``ezrsurvey-outputs/`` (created on demand); a path naming a directory
-        ("./x.csv", "charts/x.csv", anything absolute) is used exactly as given.
-        See the ``output_dir`` option.
+    path : str
+        Output path; the extension sets the format (.csv, .tsv, .xlsx). A bare file name is written to the
+        working directory, or into the folder set by the ``output_dir`` option.
     na : str
         String to write for missing values. Default "".
     **kwargs
@@ -187,7 +180,7 @@ def save_data(data, path=None, na="", **kwargs):
     >>> save_data(tab, tmp)
     >>> os.path.exists(tmp)
     """
-    path = resolve_output_path(path if path is not None else default_output_path("data", "csv"))
+    path = resolve_output_path(path)
     ext = file_ext(path)
     if ext == "csv":
         csv_ready(data, na).to_csv(path, index=False, lineterminator="\n", **kwargs)
@@ -202,7 +195,7 @@ def save_data(data, path=None, na="", **kwargs):
     return data
 
 
-def save_output(x, path=None, **kwargs):
+def save_output(x, path, **kwargs):
     """Quick-save any ezrsurvey output (plot or table).
 
     Convenience dispatcher: routes plotnine charts to `save_plot()` and data
@@ -213,12 +206,9 @@ def save_output(x, path=None, **kwargs):
     ----------
     x : plotnine.ggplot, pandas.DataFrame or dict of DataFrame
         What to save.
-    path : str, optional
-        Output path; the extension picks the format. None (default) writes
-        ``plot.png`` or ``data.csv``. A bare file name lands in
-        ``ezrsurvey-outputs/`` (created on demand); a path naming a directory
-        ("./x.png", "charts/x.png", anything absolute) is used exactly as given.
-        See the ``output_dir`` option.
+    path : str
+        Output path; the extension picks the format. A bare file name is written to the
+        working directory, or into the folder set by the ``output_dir`` option.
     **kwargs
         Passed to `save_plot()` or `save_data()`.
 
@@ -269,7 +259,7 @@ def derive_sheet_name(frame, i):
     return name
 
 
-def export_xlsx(*tables, path=None, sheet_names=None, **named_tables):  # lint-style: ignore FN001
+def export_xlsx(*tables, path, sheet_names=None, **named_tables):  # lint-style: ignore FN001
     """Export several tables to one Excel workbook, a tab each.
 
     A quick way to drop a handful of summaries into a single .xlsx, one per
@@ -285,11 +275,9 @@ def export_xlsx(*tables, path=None, sheet_names=None, **named_tables):  # lint-s
     ----------
     *tables : pandas.DataFrame
         Data frames to write, one per tab.
-    path : str, optional
-        Output .xlsx path. None (default) writes ``tables.xlsx``. A bare file
-        name lands in ``ezrsurvey-outputs/`` (created on demand); a path naming a
-        directory ("./x.xlsx", "charts/x.xlsx", anything absolute) is used
-        exactly as given. See the ``output_dir`` option.
+    path : str
+        Output .xlsx path. A bare file name is written to the
+        working directory, or into the folder set by the ``output_dir`` option.
     sheet_names : list of str, optional
         Tab names (overrides argument names).
     **named_tables : pandas.DataFrame
@@ -316,7 +304,7 @@ def export_xlsx(*tables, path=None, sheet_names=None, **named_tables):  # lint-s
     >>> os.path.exists(tmp)
     """
     require_xlsxwriter("Exporting XLSX")
-    path = resolve_output_path(path if path is not None else default_output_path("tables", "xlsx"))
+    path = resolve_output_path(path)
     items = [("", table) for table in tables] + list(named_tables.items())
     if not items:
         raise ValueError("Provide at least one data frame to export.")

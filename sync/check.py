@@ -220,16 +220,19 @@ def report():
         print("\n".join(news_since(recorded_version)))
 
 
-def add_new():
-    port_rows = read_csv_rows(PORT_INDEX)
+def update_index():
+    definitions = current_r_definitions()
+    old_rows = read_csv_rows(PORT_INDEX)
+    port_rows = [row for row in old_rows if row["r_name"] in definitions]
+    removed = len(old_rows) - len(port_rows)
     known = {row["r_name"] for row in port_rows}
     added = 0
-    for name, definition in current_r_definitions().items():
+    for name, definition in definitions.items():
         if name not in known:
             port_rows.append(new_index_row(definition))
             added += 1
     write_csv_rows(PORT_INDEX, port_rows, INDEX_COLUMNS)
-    print(f"added {added} definition(s) as todo")
+    print(f"added {added} definition(s) as todo, removed {removed} gone from R")
 
 
 def set_status(names, status):
@@ -259,13 +262,13 @@ def accept_datasets():
 
 def main():
     parser = argparse.ArgumentParser(description="Compare the port with the R package it ports.")
-    parser.add_argument("--add-new", action="store_true", help="add R definitions missing from the index as todo")
+    parser.add_argument("--update-index", action="store_true", help="add R definitions missing from the index as todo and drop rows gone from R")
     parser.add_argument("--accept", nargs="+", metavar="NAME", help="record the current R fingerprint for these definitions or R files, once their tests pass")
     parser.add_argument("--mark", nargs="+", metavar="ARG", help="STATUS NAME...: set todo, ported, dropped or diverged")
     parser.add_argument("--accept-datasets", action="store_true", help="record the current datasets and R version as matched")
     args = parser.parse_args()
-    if args.add_new:
-        add_new()
+    if args.update_index:
+        update_index()
     elif args.accept:
         set_status(args.accept, "ported")
     elif args.mark:

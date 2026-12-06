@@ -182,14 +182,32 @@
     },
     "Very good 4": {
       "type": "numeric"
+    },
+    "Fair prices": {
+      "type": "numeric"
+    },
+    "Quality of the goods": {
+      "type": "numeric"
+    },
+    "Generous credit terms": {
+      "type": "numeric"
+    },
+    "Near to home": {
+      "type": "numeric"
+    },
+    "Variety on offer": {
+      "type": "numeric"
+    },
+    "Obliging staff": {
+      "type": "numeric"
     }
   },
-  "names": ["variable", "item", "Overall", "Female", "Male", "Australia", "Canada", "India", "Ireland", "United Kingdom", "United States", "Asia", "Europe", "North America", "Oceania", "Lower middle class", "Poor", "Skilled working class", "Upper class", "Upper middle class", "Working class", "Barter", "Cash", "On account", "Bicycle", "Horse and cart", "Motor-car", "Omnibus", "On foot", "Railway", "Always", "Never", "Often", "Rarely", "Sometimes", "Bad", "Good", "Ok", "Very bad", "Very good", "Bad 1", "Good 1", "Ok 1", "Very bad 1", "Very good 1", "Bad 2", "Good 2", "Ok 2", "Very bad 2", "Very good 2", "Bad 3", "Good 3", "Ok 3", "Very bad 3", "Very good 3", "Bad 4", "Good 4", "Ok 4", "Very bad 4", "Very good 4"],
+  "names": ["variable", "item", "Overall", "Female", "Male", "Australia", "Canada", "India", "Ireland", "United Kingdom", "United States", "Asia", "Europe", "North America", "Oceania", "Lower middle class", "Poor", "Skilled working class", "Upper class", "Upper middle class", "Working class", "Barter", "Cash", "On account", "Bicycle", "Horse and cart", "Motor-car", "Omnibus", "On foot", "Railway", "Always", "Never", "Often", "Rarely", "Sometimes", "Bad", "Good", "Ok", "Very bad", "Very good", "Bad 1", "Good 1", "Ok 1", "Very bad 1", "Very good 1", "Bad 2", "Good 2", "Ok 2", "Very bad 2", "Very good 2", "Bad 3", "Good 3", "Ok 3", "Very bad 3", "Very good 3", "Bad 4", "Good 4", "Ok 4", "Very bad 4", "Very good 4", "Fair prices", "Quality of the goods", "Generous credit terms", "Near to home", "Variety on offer", "Obliging staff"],
   "attrs": {
     "banner_spanners": {
-      "col": ["Overall", "Female", "Male", "Australia", "Canada", "India", "Ireland", "United Kingdom", "United States", "Asia", "Europe", "North America", "Oceania", "Lower middle class", "Poor", "Skilled working class", "Upper class", "Upper middle class", "Working class", "Barter", "Cash", "On account", "Bicycle", "Horse and cart", "Motor-car", "Omnibus", "On foot", "Railway", "Always", "Never", "Often", "Rarely", "Sometimes", "Bad", "Good", "Ok", "Very bad", "Very good", "Bad 1", "Good 1", "Ok 1", "Very bad 1", "Very good 1", "Bad 2", "Good 2", "Ok 2", "Very bad 2", "Very good 2", "Bad 3", "Good 3", "Ok 3", "Very bad 3", "Very good 3", "Bad 4", "Good 4", "Ok 4", "Very bad 4", "Very good 4"],
-      "group": ["Overall", "demo_gender", "demo_gender", "demo_country", "demo_country", "demo_country", "demo_country", "demo_country", "demo_country", "region", "region", "region", "region", "social_class", "social_class", "social_class", "social_class", "social_class", "social_class", "payment", "payment", "payment", "transport", "transport", "transport", "transport", "transport", "transport", "visit_frequency", "visit_frequency", "visit_frequency", "visit_frequency", "visit_frequency", "ratings_goods", "ratings_goods", "ratings_goods", "ratings_goods", "ratings_goods", "ratings_service", "ratings_service", "ratings_service", "ratings_service", "ratings_service", "ratings_credit", "ratings_credit", "ratings_credit", "ratings_credit", "ratings_credit", "ratings_delivery", "ratings_delivery", "ratings_delivery", "ratings_delivery", "ratings_delivery", "ratings_value", "ratings_value", "ratings_value", "ratings_value", "ratings_value"],
-      "label": ["Overall", "Female", "Male", "Australia", "Canada", "India", "Ireland", "United Kingdom", "United States", "Asia", "Europe", "North America", "Oceania", "Lower middle class", "Poor", "Skilled working class", "Upper class", "Upper middle class", "Working class", "Barter", "Cash", "On account", "Bicycle", "Horse and cart", "Motor-car", "Omnibus", "On foot", "Railway", "Always", "Never", "Often", "Rarely", "Sometimes", "Bad", "Good", "Ok", "Very bad", "Very good", "Bad", "Good", "Ok", "Very bad", "Very good", "Bad", "Good", "Ok", "Very bad", "Very good", "Bad", "Good", "Ok", "Very bad", "Very good", "Bad", "Good", "Ok", "Very bad", "Very good"]
+      "col": ["Overall", "Female", "Male", "Australia", "Canada", "India", "Ireland", "United Kingdom", "United States", "Asia", "Europe", "North America", "Oceania", "Lower middle class", "Poor", "Skilled working class", "Upper class", "Upper middle class", "Working class", "Barter", "Cash", "On account", "Bicycle", "Horse and cart", "Motor-car", "Omnibus", "On foot", "Railway", "Always", "Never", "Often", "Rarely", "Sometimes", "Bad", "Good", "Ok", "Very bad", "Very good", "Bad 1", "Good 1", "Ok 1", "Very bad 1", "Very good 1", "Bad 2", "Good 2", "Ok 2", "Very bad 2", "Very good 2", "Bad 3", "Good 3", "Ok 3", "Very bad 3", "Very good 3", "Bad 4", "Good 4", "Ok 4", "Very bad 4", "Very good 4", "Fair prices", "Quality of the goods", "Generous credit terms", "Near to home", "Variety on offer", "Obliging staff"],
+      "group": ["Overall", "demo_gender", "demo_gender", "demo_country", "demo_country", "demo_country", "demo_country", "demo_country", "demo_country", "region", "region", "region", "region", "social_class", "social_class", "social_class", "social_class", "social_class", "social_class", "payment", "payment", "payment", "transport", "transport", "transport", "transport", "transport", "transport", "visit_frequency", "visit_frequency", "visit_frequency", "visit_frequency", "visit_frequency", "ratings_goods", "ratings_goods", "ratings_goods", "ratings_goods", "ratings_goods", "ratings_service", "ratings_service", "ratings_service", "ratings_service", "ratings_service", "ratings_credit", "ratings_credit", "ratings_credit", "ratings_credit", "ratings_credit", "ratings_delivery", "ratings_delivery", "ratings_delivery", "ratings_delivery", "ratings_delivery", "ratings_value", "ratings_value", "ratings_value", "ratings_value", "ratings_value", "reasons", "reasons", "reasons", "reasons", "reasons", "reasons"],
+      "label": ["Overall", "Female", "Male", "Australia", "Canada", "India", "Ireland", "United Kingdom", "United States", "Asia", "Europe", "North America", "Oceania", "Lower middle class", "Poor", "Skilled working class", "Upper class", "Upper middle class", "Working class", "Barter", "Cash", "On account", "Bicycle", "Horse and cart", "Motor-car", "Omnibus", "On foot", "Railway", "Always", "Never", "Often", "Rarely", "Sometimes", "Bad", "Good", "Ok", "Very bad", "Very good", "Bad", "Good", "Ok", "Very bad", "Very good", "Bad", "Good", "Ok", "Very bad", "Very good", "Bad", "Good", "Ok", "Very bad", "Very good", "Bad", "Good", "Ok", "Very bad", "Very good", "Fair prices", "Quality of the goods", "Generous credit terms", "Near to home", "Variety on offer", "Obliging staff"]
     }
   }
 }

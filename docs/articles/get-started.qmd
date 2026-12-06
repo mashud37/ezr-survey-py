@@ -172,12 +172,10 @@ achieved sample size bounds every percentage in the study, which is why
 
 ## Saving and exporting
 
-Every table and chart has a one-line save. A bare file name lands in an
-`ezrsurvey-outputs/` folder, created on demand, so a script's results collect in
-one place instead of scattering through the working directory; pass a path with
-a directory in it (`"./gender.xlsx"`, `"tables/gender.xlsx"`, anything absolute)
-to put a file exactly where you want it. The first save of a session says which
-folder it used, so nothing goes missing. Excel files need the `excel` extra.
+Every table and chart has a one-line save that writes the file you name. A
+path with a folder in it (`"tables/gender.xlsx"`) creates the folder;
+`ez.ezrsurvey_options(output_dir="outputs")` collects bare names in one folder.
+Excel files need the `excel` extra.
 
 ```python
 ez.save_data(ez.calc_percentage(ez.podracing_survey, "demo_gender"), "gender.xlsx")
@@ -203,7 +201,7 @@ ez.podracing_survey.pipe(ez.calc_percentage, "demo_job", sort="desc")
 * Set persistent defaults with `ezrsurvey_options()` and a profile
   (`use_ezrsurvey_profile()`).
 * Build a deck with `report_deck()` or scaffold a Quarto report with
-  `scaffold_report()`, which drops the `.qmd` beside where its render will land.
+  `scaffold_report()`.
 
 ```{python}
 #| include: false

@@ -8,7 +8,7 @@ import pytest
 
 import ezrsurvey as ez
 from ezrsurvey import export as exporting
-from ezrsurvey.export import default_output_path, resolve_output_path
+from ezrsurvey.export import resolve_output_path
 
 
 @pytest.fixture
@@ -26,10 +26,19 @@ def sheet_names(path):
     return openpyxl.load_workbook(path).sheetnames
 
 
-def test_the_default_output_folder(in_tmp):
-    assert resolve_output_path(default_output_path("plot", "png")) == "ezrsurvey-outputs/plot.png"
-    ez.save_data(gender_table())
-    assert (in_tmp / "ezrsurvey-outputs" / "data.csv").exists()
+def test_every_writer_needs_a_path():
+    table = gender_table()
+    chart = ez.plot_bars(table)
+    with pytest.raises(TypeError, match="path"):
+        ez.save_data(table)
+    with pytest.raises(TypeError, match="path"):
+        ez.save_plot(chart)
+    with pytest.raises(TypeError, match="path"):
+        ez.save_output(table)
+    with pytest.raises(ValueError, match="path"):
+        ez.scaffold_report("html")
+    with pytest.raises(TypeError, match="dir"):
+        ez.example_report()
 
 
 def test_save_data_writes_csv_and_tsv(tmp_path):
@@ -82,38 +91,33 @@ def test_save_output_dispatches_on_type(tmp_path):
         ez.save_output(42, csv)
 
 
-def test_a_bare_name_lands_in_the_outputs_folder(in_tmp):
-    assert resolve_output_path("chart.png") == "ezrsurvey-outputs/chart.png"
-    assert (in_tmp / "ezrsurvey-outputs").is_dir()
+def test_a_bare_name_is_written_where_it_is_named(in_tmp):
+    assert resolve_output_path("chart.png") == "chart.png"
     assert resolve_output_path("./chart.png") == "./chart.png"
     assert resolve_output_path("charts/chart.png") == "charts/chart.png"
     assert (in_tmp / "charts").is_dir()
     absolute = str(in_tmp / "chart.png")
     assert resolve_output_path(absolute) == absolute
-    ez.ezrsurvey_options(output_dir=".")
-    assert resolve_output_path("chart.png") == "chart.png"
 
 
-def test_save_plot_writes_into_the_outputs_folder(in_tmp):
+def test_an_output_dir_the_user_sets_collects_bare_names(in_tmp):
+    ez.ezrsurvey_options(output_dir="outputs")
     ez.save_plot(ez.plot_bars(gender_table()), "chart.png", width=3, height=2)
-    assert (in_tmp / "ezrsurvey-outputs" / "chart.png").exists()
+    assert (in_tmp / "outputs" / "chart.png").exists()
     ez.save_data(gender_table(), "cars.csv")
-    assert (in_tmp / "ezrsurvey-outputs" / "cars.csv").exists()
+    assert (in_tmp / "outputs" / "cars.csv").exists()
+    assert resolve_output_path("./chart.png") == "./chart.png"
 
 
 def test_the_outputs_folder_is_announced_once(in_tmp, capsys):
+    ez.ezrsurvey_options(output_dir="outputs")
     resolve_output_path("a.png")
-    assert "ezrsurvey-outputs" in capsys.readouterr().err
+    assert "outputs" in capsys.readouterr().err
     resolve_output_path("b.png")
     assert capsys.readouterr().err == ""
     exporting.SESSION_OUTPUT["announced"] = False
     resolve_output_path("charts/c.png")
     assert capsys.readouterr().err == ""
-
-
-def test_scaffold_report_writes_into_the_outputs_folder(in_tmp):
-    ez.scaffold_report("html")
-    assert (in_tmp / "ezrsurvey-outputs" / "survey-report-html.qmd").exists()
 
 
 def test_export_summary_writes_one_sheet_per_variable(tmp_path):

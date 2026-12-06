@@ -82,6 +82,18 @@ def test_every_family_member_exists():
             assert name in ez.__all__, name
 
 
+SLOW_EXAMPLES = {"crosstab_banner"}
+COMMENTED_CALL = re.compile(r"^>>> #+ *[A-Za-z_.][A-Za-z0-9_.]*\(")
+
+
+def test_no_example_is_skipped_or_a_commented_out_call():
+    names = exported_callables()
+    skipped = [name for name in names if "doctest: +SKIP" in (inspect.getdoc(getattr(ez, name)) or "")]
+    commented = [name for name in names if any(COMMENTED_CALL.match(line) for line in example_lines(getattr(ez, name)))]
+    assert set(skipped) <= SLOW_EXAMPLES
+    assert commented == []
+
+
 @pytest.mark.parametrize("name", exported_callables())
 def test_every_example_runs(name, tmp_path, monkeypatch):
     code = example_code(getattr(ez, name))

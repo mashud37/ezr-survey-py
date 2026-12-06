@@ -57,8 +57,9 @@ rather than the pandas or numpy equivalent where the two disagree:
   project. An R user and a Python user on one project share one house style.
 - **The default dataset, weights, orders and options** are session state, held in one
   module-level dict each and changed only through their verbs.
-- **Output paths** go through `resolve_output_path()`: a bare file name lands in
-  `ezrsurvey-outputs/`, said once per session; a path naming a folder is used as written.
+- **Output paths** go through `resolve_output_path()`: a bare file name is written where it is
+  named, or into the `output_dir` folder when the user sets one (said once per session); a path
+  naming a folder is used as written.
 - **Progress, confirmation and checkpoints** follow R's section 9: announce before each item, stay
   silent and never prompt outside an interactive session, checkpoint after each item through a
   `.part` file, and delete only the checkpoints the package named itself.

@@ -17,8 +17,7 @@ Keynote and Google Slides. They need the `reports` extra:
 pip install "ezrsurvey[reports]"
 ```
 
-Everything below writes into a temporary folder. In your own work a bare file
-name lands in `ezrsurvey-outputs/`.
+Everything below writes into a temporary folder.
 
 ```{python}
 import os

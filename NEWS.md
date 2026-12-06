@@ -1,3 +1,17 @@
+# ezrsurvey for Python 0.7.1 (unreleased)
+
+Matches the R package `ezrsurvey` 0.7.1.
+
+* Every function that writes now needs a path: `save_plot()`, `save_data()`, `save_output()`,
+  `export_xlsx()`, `export_summary_xlsx()`, `report_save()`, `report_deck()`,
+  `scaffold_report()`, and `dir` in `example_report()`.
+* The `output_dir` option defaults to `"."`, so a bare file name is written in the working
+  directory as named. Set it to a folder to collect bare names there.
+* `crosstab_banner()` uses binary-encoded columns (an option label or blank) as banner groups when
+  it chooses its own variables, and the columns of a multi-select block share one spanner named
+  after the block. A multi-select stub is tabulated from its own columns only, so an unrelated
+  column sharing the prefix stays out of it.
+
 # ezrsurvey for Python 0.7.0 (unreleased)
 
 The first release: the Python port of the R package `ezrsurvey` 0.7.0.

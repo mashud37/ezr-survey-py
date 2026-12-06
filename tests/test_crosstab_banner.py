@@ -239,6 +239,46 @@ def test_a_frame_with_no_rows_is_refused():
         ez.crosstab_banner(podracing_survey.iloc[0:0], rows="demo_gender", cols="region")
 
 
+def binary_survey():
+    return pd.DataFrame(
+        {
+            "g": ["a", "b", "a", "b", "a", "b"],
+            "b_x": ["X", "", "X", "", "", "X"],
+            "b_y": ["", "Y", "Y", "", "Y", ""],
+            "solo": ["Solo", "", "", "Solo", "", ""],
+        }
+    )
+
+
+def test_the_same_binary_columns_may_be_named_in_rows_and_cols():
+    table = ez.crosstab_banner(binary_survey(), rows=["g", "b_x", "b_y"], cols=["g", "b_x", "b_y"])
+    assert list(table.columns) == ["variable", "item", "Overall", "a", "b", "X", "Y"]
+    multi = table[table["variable"] == "b"]
+    assert list(multi["Overall"]) == [60, 60]
+    assert list(multi["X"]) == [100, 33]
+
+
+def test_auto_selection_puts_binary_columns_across_the_top():
+    selection = banner.banner_auto_select(binary_survey(), max_levels=20)
+    assert selection["cols"] == ["g", "b_x", "b_y", "solo"]
+    assert selection["rows"] == ["g"]
+    assert selection["skipped"] == []
+
+
+def test_a_multi_select_block_across_the_top_shares_one_spanner():
+    table = ez.crosstab_banner(binary_survey())
+    spanners = table.attrs["banner_spanners"]
+    assert list(spanners.loc[spanners["label"].isin(["X", "Y"]), "group"]) == ["b", "b"]
+    assert list(spanners.loc[spanners["label"] == "Solo", "group"]) == ["solo"]
+
+
+def test_a_multi_select_stub_ignores_unrelated_columns_sharing_its_prefix():
+    data = binary_survey()
+    data["b_note"] = ["long free text one", "two", "three", "four", "five", "six"]
+    table = ez.crosstab_banner(data, rows=["b_x", "b_y"], cols="g")
+    assert set(table["item"]) == {"x", "y"}
+
+
 def test_crosstab_banner_copes_with_questions_called_value_or_n():
     d = pd.DataFrame(
         {
