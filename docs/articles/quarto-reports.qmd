@@ -1,36 +1,30 @@
 ---
-title: "Survey reports with Quarto in Python"
+title: "How to write a survey report with Quarto in Python"
 description: >
   A survey report you edit once and render again each wave, as HTML, PDF, Word
   or PowerPoint.
 jupyter: python3
 ---
 
-```{python}
-import ezrsurvey as ez
+`scaffold_report()` from the ezrsurvey package writes a survey report as a
+Quarto file. The file is already connected to our data, with the analysis in
+it, ready to render. We pick the output format and get a `.qmd` file that is
+set up for it.
+
+```sh
+pip install ezrsurvey
 ```
 
-Building a deck from Python suits a deliverable whose shape we already know.
-Some reports are different. We rewrite them between waves, or they have to go
-out as a web page this quarter and as a PDF the next. Such a report needs a
-document that we can edit, and not a script that produces one.
-`scaffold_report()` writes that document. It is a Quarto file that is already
-connected to our data, with the analysis in it, ready to render.
-
-Everything below writes into a temporary folder.
+Everything on this page writes into a temporary folder.
 
 ```{python}
 import os
 import tempfile
 
+import ezrsurvey as ez
+
 report_dir = tempfile.mkdtemp()
-```
 
-## The scaffold
-
-We pick the output format and get a `.qmd` file that is set up for it.
-
-```{python}
 path = ez.scaffold_report("html",
                           path=os.path.join(report_dir, "survey-report.qmd"),
                           title="Q2 Customer Survey",
@@ -39,6 +33,13 @@ path = ez.scaffold_report("html",
 
 os.path.exists(path)
 ```
+
+Building a deck from Python suits a deliverable whose shape we already know.
+Some reports are different. We rewrite them between waves, or they have to go
+out as a web page this quarter and as a PDF the next. Such a report needs a
+document that we can edit, and not a script that produces one.
+
+## The scaffold
 
 Four formats are supported. `"html"` gives a web page, `"pdf"` gives a
 document for print, `"docx"` gives a Word document that can be edited further,

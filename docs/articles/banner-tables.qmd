@@ -1,34 +1,40 @@
 ---
-title: "Crosstabs and banner tables in Python"
+title: "How to make a crosstab or banner table from survey data in Python"
 description: >
   Build a survey crosstab or a full banner table in Python: questions down the
   side, groups across the top, with weighting and export.
 jupyter: python3
 ---
 
+A banner table is a crosstab of many questions at once. It has every question
+down the side, every way of splitting the sample across the top, and one
+column for the sample as a whole. `crosstab_banner()` from the ezrsurvey
+package writes it in one call on a pandas DataFrame. We name the questions as
+`rows` and the splits as `cols`.
+
+```sh
+pip install ezrsurvey
+```
+
 ```{python}
 import ezrsurvey as ez
 
 survey = ez.podracing_survey
-```
 
-The banner is the table that a client actually works from. It has every
-question down the side, every way of splitting the sample across the top, and
-one column for the sample as a whole. It is the first deliverable of most
-projects. It is also the one that takes longest to build by hand, because it
-is the same cross-tab written out dozens of times.
-
-`crosstab_banner()` writes it in one call.
-
-## The shape of it
-
-We name the questions as `rows` and the splits as `cols`.
-
-```{python}
 ez.crosstab_banner(survey,
                    rows=["satis_return", "demo_edu"],
                    cols=["demo_gender", "region"])
 ```
+
+`podracing_survey` is a practice dataset that comes with the package. It holds
+the answers of 1,000 simulated fans of a racing series, with one row for each
+respondent.
+
+The banner is the table that a client actually works from. It is the first
+deliverable of most projects. It is also the one that takes longest to build
+by hand, because it is the same cross-tab written out dozens of times.
+
+## The shape of it
 
 Three things are worth noticing in that output. Every question keeps its own
 answers as rows, so questions with different scales stack in one table. The

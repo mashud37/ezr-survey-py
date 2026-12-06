@@ -1,22 +1,39 @@
 ---
-title: "Countries, regions and currency in survey data"
+title: "How to clean country names and convert currencies in survey data in Python"
 description: >
   Clean a typed country column, add regions and ISO codes, and convert amounts
   answered in different currencies, in Python.
 jupyter: python3
 ---
 
-```{python}
-import pandas as pd
-
-import ezrsurvey as ez
-```
-
 Two columns make a study in many countries harder than a study in a single
 market. The country question is usually free text, so it comes back holding
 every spelling that a person can produce. And if people answered a question
 about money in their own currency, we cannot average the column of amounts at
-all.
+all. `recode_region()` from the ezrsurvey package reads the country names as
+people typed them, and `convert_currency()` brings the amounts into one
+currency.
+
+```sh
+pip install ezrsurvey
+```
+
+```{python}
+import pandas as pd
+
+import ezrsurvey as ez
+
+print(ez.recode_region(["United States",
+                        "USA",
+                        "U.S.",
+                        "Estados Unidos"]))
+
+ez.convert_currency(50000, from_="GBP", to="USD")
+```
+
+All four spellings are read as the same country, and each one gives its
+region. The 50,000 pounds come back as an amount in dollars. The source
+currency is named `from_`, because `from` is a reserved word in Python.
 
 ## The country column people typed
 
@@ -28,13 +45,6 @@ name as it was typed resolved about half of the column.
 `recode_region()` simplifies the answer before it looks it up. Capital
 letters, punctuation, accents and a leading "the" all stop mattering. Then a
 table of the spellings that people actually use is tried.
-
-```{python}
-ez.recode_region(["United States",
-                  "USA",
-                  "U.S.",
-                  "Estados Unidos"])
-```
 
 The table carries the constituent countries of the United Kingdom. A
 respondent from the United Kingdom is as likely to write one of them as the
@@ -150,12 +160,8 @@ into north and south.
 
 ## Money in eleven currencies
 
-`convert_currency()` converts a single amount. The source currency is named
-`from_`, because `from` is a reserved word in Python.
-
-```{python}
-ez.convert_currency(50000, from_="GBP", to="USD")
-```
+`convert_currency()` converts a single amount, as at the top of this page. It
+also converts several amounts, each from its own currency.
 
 ```{python}
 ez.convert_currency([50000, 60000], from_=["EUR", "CAD"], to="USD")
