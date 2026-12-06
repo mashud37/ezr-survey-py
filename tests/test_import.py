@@ -72,6 +72,7 @@ def write_spss(tmp_path):
         "age": [34.0, 51.0, 27.0, 68.0],
         "happy": [0.0, 4.0, 10.0, 88.0],
         "left_school": [16.0, 18.0, 96.0, 16.0],
+        "children": [0.0, 2.0, 99.0, 1.0],
     })
     happy_labels = {0.0: "Extremely unhappy", 10.0: "Extremely happy", 88.0: "Don't know"}
     happy_labels.update({float(code): str(code) for code in range(1, 10)})
@@ -84,7 +85,7 @@ def write_spss(tmp_path):
             "happy": happy_labels,
             "left_school": {96.0: "Still at college or university"},
         },
-        missing_ranges={"gender": [9.0], "life": [77.0], "happy": [88.0]},
+        missing_ranges={"gender": [9.0], "life": [77.0], "happy": [88.0], "children": [99.0]},
     )
     return path
 
@@ -95,6 +96,7 @@ def values_of(series):
 
 def test_read_labelled_reads_an_spss_file_with_its_labels(tmp_path):
     out = ez.read_labelled(write_spss(tmp_path))
+    assert values_of(out["children"]) == [0, 2, None, 1]
     assert isinstance(out["gender"].dtype, pd.CategoricalDtype)
     assert list(out["gender"].cat.categories) == ["Male", "Female"]
     assert values_of(out["gender"]) == ["Female", "Male", None, "Female"]
