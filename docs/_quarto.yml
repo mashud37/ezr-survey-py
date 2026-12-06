@@ -40,6 +40,11 @@ format:
     include-in-header:
       text: |
         <meta name="google-site-verification" content="8iQB9b6RgmqvGVV3iIQT4HtuByRxVxKR3iU_9s-K9lU" />
+        <style>
+          .cell-output pre { border-left: 3px solid #2780e3; background: #f5f9fe;
+                             padding: 0.5rem 0.9rem; }
+          .cell-output pre code { color: #34506b; }
+        </style>
 
 # The reference sections are ezrsurvey/families.py without its data family, which datasets.qmd
 # covers; tests/test_docs.py checks the two agree.

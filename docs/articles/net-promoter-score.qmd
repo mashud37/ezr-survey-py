@@ -95,10 +95,22 @@ ez.plot_nps(survey, "nps_value")
 100.
 
 ```{python}
+#| include: false
+import plotnine
+
+plotnine.options.figure_size = (6.4, 2.4)
+```
+
+```{python}
 #| fig-alt: "Gauge from -100 to 100 in four bands: needs work below 0, good up to 30, great up to 70, excellent above. A marker sits at 7, in the good band."
 score = ez.calc_nps(survey, "nps_value")["nps"].iloc[0]
 
 ez.plot_nps_gauge(score)
+```
+
+```{python}
+#| include: false
+plotnine.options.figure_size = (6.4, 4.8)
 ```
 
 ## Which group a respondent is in
