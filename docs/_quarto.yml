@@ -20,6 +20,7 @@ website:
         text: Datasets
       - text: Articles
         menu:
+          - articles/survey-percentages.qmd
           - articles/banner-tables.qmd
           - articles/countries-and-currency.qmd
           - articles/powerpoint-decks.qmd
@@ -29,6 +30,9 @@ format:
   html:
     theme: cosmo
     toc: true
+    include-in-header:
+      text: |
+        <meta name="google-site-verification" content="8iQB9b6RgmqvGVV3iIQT4HtuByRxVxKR3iU_9s-K9lU" />
 
 # The reference sections are ezrsurvey/families.py without its data family, which datasets.qmd
 # covers; tests/test_docs.py checks the two agree.
