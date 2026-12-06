@@ -6,65 +6,80 @@ description: >
 jupyter: python3
 ---
 
-`ezrsurvey` turns the things consumer-survey analysts do over and over into
-single-line helpers. This article walks through a typical analysis of the
-bundled `podracing_survey` dataset: from raw answers to percentages, models,
-diagnostics and a chart you could drop on a slide.
+`ezrsurvey` turns the tasks that analysts of consumer surveys do over and over
+again into helpers of a single line. This article walks through a typical
+analysis of the `podracing_survey` dataset, which comes with the package. We
+go from the raw answers to percentages, models, diagnostics and a chart that
+could go on a slide.
 
 ```{python}
 import ezrsurvey as ez
+
+survey = ez.podracing_survey
 ```
 
 ## The data
 
-`podracing_survey` is 1,000 simulated respondents with demographics, a 0 to 10
-NPS question, worded feature ratings, multi-select motivations, brand questions
-and open-text comments.
+`podracing_survey` holds the answers of 1,000 simulated respondents. It has
+demographics, a recommendation question that people answer from 0 to 10,
+ratings of features in words, a check-all-that-apply question about
+motivations, questions about brands and comments in open text.
 
 ```{python}
-ez.podracing_survey[["respondent_id", "demo_gender", "demo_age", "nps_value"]]
+survey[["respondent_id", "demo_gender", "demo_age", "nps_value"]]
 ```
 
-## Percentages without the groupby, count and pivot dance
+## Percentages without groupby, count and pivot
 
-`calc_percentage()` is the workhorse: counts, percentages and ordering in one
-call. Columns are named as strings.
+`calc_percentage()` is the function that we use most. It gives the counts, the
+percentages and the order of the answers in one call. We name columns as
+strings.
 
 ```{python}
-ez.calc_percentage(ez.podracing_survey, "demo_gender", sort="desc")
+ez.calc_percentage(survey, "demo_gender", sort="desc")
 ```
 
-Group with `by`, and pivot to a wide cross-tab with `wide=True`:
+`by` splits the respondents into groups, and `wide=True` turns the result into
+a wide cross-tab.
 
 ```{python}
-ez.calc_percentage(ez.podracing_survey, "satis_return", by="region", wide=True)
+ez.calc_percentage(survey, "satis_return", by="region", wide=True)
 ```
 
-Check-all-that-apply questions live in a block of columns sharing a prefix;
-`calc_percentage_multi()` handles the per-respondent denominator for you:
+A check-all-that-apply question lives in a block of columns, and the names of
+these columns start in the same way. `calc_percentage_multi()` works out each
+percentage on the respondents who ticked at least one option, so we do not
+have to do that ourselves.
 
 ```{python}
-ez.calc_percentage_multi(ez.podracing_survey, "motivations_", id="respondent_id", sort="desc")
+ez.calc_percentage_multi(survey, "motivations_",
+                         id="respondent_id",
+                         sort="desc")
 ```
 
-Spreadsheet exports, Google Forms among them, instead pack every answer a
-respondent ticked into a single cell. The same function recognises that shape
-and separates the answers, so you do not have to reshape anything first:
+Spreadsheet exports, with Google Forms among them, put every answer that a
+respondent ticked into a single cell instead. The same function recognises
+that shape and separates the answers, so we do not have to reshape anything
+first.
 
 ```{python}
 import pandas as pd
 
-packed = pd.DataFrame({
-    "respondent": [1, 2, 3, 4],
-    "motivations": ["Speed; Drivers", "Speed", "", "Betting; Speed"],
-})
+packed = pd.DataFrame({"respondent": [1, 2, 3, 4],
+                       "motivations": ["Speed; Drivers",
+                                       "Speed",
+                                       "",
+                                       "Betting; Speed"]})
 
-ez.calc_percentage_multi(packed, "motivations", id="respondent", sort="desc")
+ez.calc_percentage_multi(packed, "motivations",
+                         id="respondent",
+                         sort="desc")
 ```
 
-Note the denominator: three respondents ticked something, so "Speed" is 3 of 3.
-When you need those answers as columns rather than as a table, for a crosstab or
-a filter, `split_multi()` widens them:
+Note what the percentages are out of. Three respondents ticked something, so
+"Speed" is 3 of 3. Sometimes we need those answers as columns and not as a
+table, for example for a crosstab or a filter. `split_multi()` then turns them
+into columns.
 
 ```{python}
 ez.split_multi(packed, "motivations")
@@ -72,93 +87,100 @@ ez.split_multi(packed, "motivations")
 
 ## Reusable level orders
 
-Rather than retyping `levels=[...]`, register an order once and link it to a
-variable; `calc_percentage()` then applies it automatically.
+We do not have to retype `levels=[...]` every time. We register an order once
+and link it to a variable, and `calc_percentage()` then applies that order by
+itself.
 
 ```{python}
-ez.register_order(
-    "education",
-    levels=[
-        "Primary or less",
-        "Lower secondary",
-        "Upper secondary",
-        "Short-cycle tertiary",
-        "Bachelor or equivalent",
-        "Master or equivalent",
-        "Doctoral or equivalent",
-    ],
-    vars="demo_edu",
-)
+ez.register_order("education",
+                  levels=["Primary or less",
+                          "Lower secondary",
+                          "Upper secondary",
+                          "Short-cycle tertiary",
+                          "Bachelor or equivalent",
+                          "Master or equivalent",
+                          "Doctoral or equivalent"],
+                  vars="demo_edu")
 
-ez.calc_percentage(ez.podracing_survey, "demo_edu")
+ez.calc_percentage(survey, "demo_edu")
 ```
 
 ## Net Promoter Score
 
+`calc_nps()` works out the Net Promoter Score from the recommendation
+question, and `plot_nps()` draws it.
+
 ```{python}
-ez.calc_nps(ez.podracing_survey, "nps_value")
+ez.calc_nps(survey, "nps_value")
 ```
 
 ```{python}
-ez.plot_nps(ez.podracing_survey, "nps_value")
+ez.plot_nps(survey, "nps_value")
 ```
 
-## Importance / performance
+## Importance and performance
 
-`ipm_model()` combines driver importance (by default, relative weights against
-the NPS score) with feature performance; `plot_ipm()` draws the matrix. Pass
-`method="forest"` for a random-forest cross-check, which sees non-linear effects
-that relative weights cannot. The forest needs the `drivers` extra
+`ipm_model()` combines how important each feature is with how well people
+rate it. Unless we say otherwise, the importance comes from relative weights
+against the recommendation score. `plot_ipm()` draws the two against each
+other. `method="forest"` runs a random forest as a second check. A random
+forest also sees effects that are not straight lines, which relative weights
+cannot see. The forest needs the `drivers` extra
 (`pip install "ezrsurvey[drivers]"`).
 
 ```{python}
-model = ez.ipm_model(ez.podracing_survey, "nps_value", "ratings_")
+model = ez.ipm_model(survey, "nps_value", "ratings_")
+
 model
 ```
 
 ## Comparing two events
 
-For event surveys you often compare this wave with the last. `compare_values()`
-computes the differences and `plot_diff()` draws the change chart.
+In event surveys we often compare this wave with the last one.
+`compare_values()` works out the differences, and `plot_diff()` draws the
+chart of the changes.
 
 ```{python}
+changes = [0.3, -0.1, 0.2, 0, 0.1, 0.3]
 previous = model.copy()
-previous["performance"] = model["performance"] - [0.3, -0.1, 0.2, 0, 0.1, 0.3]
+previous["performance"] = model["performance"] - changes
 
 ez.plot_diff(ez.compare_values(model, previous))
 ```
 
 ## How precise is it?
 
-`diagnose()` reports the standard error, relative standard error and margin of
-error for any column: numeric (a point estimate) or categorical (a proportion).
+`diagnose()` reports the standard error, the relative standard error and the
+margin of error for any column. For a column of numbers it reports them for
+the mean. For a column of answers in words it reports them for a share.
 
 ```{python}
-ez.diagnose(ez.podracing_survey, "demo_gender", "nps_value")
+ez.diagnose(survey, "demo_gender", "nps_value")
 ```
 
-For a one-shot, plain-language read on the whole study, `precision_summary()`
-picks the point-scale and proportion variables for you and writes the bullet
-points you would otherwise hand-craft for a report appendix:
+`precision_summary()` gives us a reading of the whole study in plain language
+in one call. It picks the rating variables and the share variables by itself.
+It writes the bullet points that we would otherwise write by hand for the
+appendix of a report.
 
 ```{python}
-ez.precision_summary(ez.podracing_survey)
+ez.precision_summary(survey)
 ```
 
 ### Why relative standard error?
 
-A standard error on its own is hard to judge: is plus or minus 0.05 good? It
-depends on the scale. The **relative standard error** (RSE) divides the standard
-error by the estimate, so precision becomes comparable across a 1 to 5 rating
-and a percentage alike. Rating estimates by their RSE is the approach national
-statistical agencies use to decide whether a number is solid enough to publish.
+A standard error by itself is hard to judge. Whether plus or minus 0.05 is
+good depends on the scale. The **relative standard error** (RSE) divides the
+standard error by the estimate, and this makes precision comparable between a
+rating from 1 to 5 and a percentage. National statistical agencies rate
+estimates by their RSE to decide whether a number is solid enough to publish.
 The [Australian Bureau of
 Statistics](https://www.abs.gov.au/statistics/microdata-tablebuilder/tablebuilder/confidentiality-and-relative-standard-error),
-for example, treats an RSE of 25% or more as not reliable for most purposes,
-marks estimates between 25% and 50% with an asterisk as ones to use with
-caution, and suppresses anything above 50%. ezrsurvey keeps that 25% boundary
-and adds tighter bands below it, because in consumer-survey work the question is
-usually which of several adequately precise numbers to lead with:
+for example, treats an RSE of 25% or more as not reliable for most purposes.
+It marks estimates between 25% and 50% with an asterisk as ones to use with
+caution, and it suppresses anything above 50%. ezrsurvey keeps that boundary
+of 25% and adds tighter bands below it. In consumer survey work the question
+is usually which of several adequately precise numbers we should lead with.
 
 | RSE | Rating |
 |---|---|
@@ -168,42 +190,47 @@ usually which of several adequately precise numbers to lead with:
 | under 25% | use with caution |
 | 25% or more | likely reliability issues |
 
-For proportions, the margin of error is widest at a 50/50 split
-(`sqrt(0.5 * 0.5 / n)`), so a single worst-case percentage-point figure at your
-achieved sample size bounds every percentage in the study, which is why
-`precision_summary()` reports it.
+For shares, the margin of error is widest at a split of 50/50
+(`sqrt(0.5 * 0.5 / n)`). A single worst-case figure in percentage points at
+the sample size that we achieved is therefore a ceiling for every percentage
+in the study. That is why `precision_summary()` reports it.
 
 ## Saving and exporting
 
-Every table and chart has a one-line save that writes the file you name. A
-path with a folder in it (`"tables/gender.xlsx"`) creates the folder;
-`ez.ezrsurvey_options(output_dir="outputs")` collects bare names in one folder.
-Excel files need the `excel` extra.
+Every table and chart can be saved in one line, and the file that we name is
+written. A path with a folder in it (`"tables/gender.xlsx"`) creates the
+folder. `ez.ezrsurvey_options(output_dir="outputs")` collects the file names
+that have no folder in one folder. Excel files need the `excel` extra.
 
 ```python
-ez.save_data(ez.calc_percentage(ez.podracing_survey, "demo_gender"), "gender.xlsx")
-ez.save_plot(ez.plot_nps(ez.podracing_survey, "nps_value"), "nps.png")
+gender = ez.calc_percentage(survey, "demo_gender")
+ez.save_data(gender, "gender.xlsx")
 
-# several tables, one tab each
-ez.export_xlsx(
-    gender=ez.calc_percentage(ez.podracing_survey, "demo_gender"),
-    job=ez.calc_percentage(ez.podracing_survey, "demo_job"),
-    path="summary.xlsx",
-)
+nps_chart = ez.plot_nps(survey, "nps_value")
+ez.save_plot(nps_chart, "nps.png")
+```
+
+`export_xlsx()` writes several tables into one file, with one tab for each
+table.
+
+```python
+ez.export_xlsx(gender=ez.calc_percentage(survey, "demo_gender"),
+               job=ez.calc_percentage(survey, "demo_job"),
+               path="summary.xlsx")
 ```
 
 Every helper also takes the data frame first, so a pandas method chain works
-with `.pipe()`:
+with `.pipe()`.
 
 ```{python}
-ez.podracing_survey.pipe(ez.calc_percentage, "demo_job", sort="desc")
+survey.pipe(ez.calc_percentage, "demo_job", sort="desc")
 ```
 
 ## Where to next
 
-* Set persistent defaults with `ezrsurvey_options()` and a profile
+* Set defaults that last with `ezrsurvey_options()` and a profile
   (`use_ezrsurvey_profile()`).
-* Build a deck with `report_deck()` or scaffold a Quarto report with
+* Build a deck with `report_deck()`, or start a Quarto report with
   `scaffold_report()`.
 
 ```{python}
