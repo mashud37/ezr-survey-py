@@ -7,6 +7,9 @@ Matches the R package `ezrsurvey` 0.8.0.
   column is scaled to mean 1 and `set_weights()` reports its design effect, as for raked weights.
 * `diagnose()` and `precision_summary()` allow for weights: estimates are weighted and errors use
   the effective sample size. Both gain `weights`, and `diagnose()` gains an `n_eff` column.
+* `calc_percentage_multi()` allows for weights: a check-all-that-apply table gains a `wpct` column
+  when weights are active, and a `weights` argument, as in `calc_percentage()`. Banner tables and
+  `export_summary_xlsx()` tabulate these questions unweighted.
 * `read_labelled()` reads one `.sav` or `.dta` file through pyreadstat (the new `labelled`
   extra). Declared missing codes become missing, fully labelled columns become categoricals in
   code order, scales labelled only at their ends stay numeric, and the question wording is in

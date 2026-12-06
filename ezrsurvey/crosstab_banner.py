@@ -169,7 +169,7 @@ def banner_block_multi(data, prefix, members, settings):
     digits = settings["pct_digits"]
     label = multiselect_label(prefix)
     block = data[members].copy()
-    overall = calc_percentage_multi(block, prefix, drop=drop, digits=digits)
+    overall = calc_percentage_multi(block, prefix, drop=drop, digits=digits, weights=False)
     item_levels = list(as_character(overall["option"]))
     rows = []
     for item, value in zip(item_levels, overall[value_column]):
@@ -177,7 +177,7 @@ def banner_block_multi(data, prefix, members, settings):
     for group in settings["col_vars"]:
         by_frame = block.copy()
         by_frame[".banner_by"] = as_character(na_blank(data[group]))
-        table = calc_percentage_multi(by_frame, prefix, by=".banner_by", drop=drop, digits=digits)
+        table = calc_percentage_multi(by_frame, prefix, by=".banner_by", drop=drop, digits=digits, weights=False)
         seen = {}
         for item, group_item, value in zip(as_character(table["option"]), as_character(table[".banner_by"]), table[value_column]):
             seen[(item, group_item)] = value

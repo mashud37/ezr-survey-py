@@ -315,6 +315,7 @@ def calc_percentage_multi(  # lint-style: ignore FN001,FN003
     drop=None,
     clean_names=True,
     split="auto",
+    weights=None,
 ):
     """Tabulate a check-all-that-apply (multi-select) question as percentages.
 
@@ -327,6 +328,10 @@ def calc_percentage_multi(  # lint-style: ignore FN001,FN003
     count distinct respondents exactly; without it, each row counts as one
     respondent. With ``clean_names=True`` the option labels are stripped of
     `prefix` and exporter artefacts like "A...B" are turned back into "A / B".
+
+    With weights, ``wpct`` is the weight of the respondents who picked the
+    option as a share of the weight of all who picked any option. ``n`` and
+    ``pct`` stay unweighted.
 
     Two export shapes are handled. The usual one is a block of columns, one per
     option, named with a shared `prefix`. The other is a single column holding
@@ -361,11 +366,17 @@ def calc_percentage_multi(  # lint-style: ignore FN001,FN003
         ("Speed; Drivers"). "auto" (default) detects ";", "|" or "," and splits
         on it; pass a string to force a delimiter, or False never to split. Only
         ever applies when `prefix` selects exactly one column.
+    weights : optional
+        Survey weighting for this call: None (default) uses the session scheme
+        from `set_weights()` if one is set; False forces unweighted; or pass an
+        ad-hoc scheme or the name of a weight column. When weighting is active a
+        ``wpct`` column (weighted percentage) is added beside ``n`` and ``pct``.
 
     Returns
     -------
     pandas.DataFrame
-        ``option``, ``n`` (respondents choosing it) and ``pct``.
+        ``option``, ``n`` (respondents choosing it) and ``pct`` (and ``wpct``
+        when weighting is active).
 
     See Also
     --------
@@ -387,6 +398,8 @@ def calc_percentage_multi(  # lint-style: ignore FN001,FN003
     option_columns = select_columns(data, starts_with(prefix))
     if not option_columns:
         raise ValueError(f"No columns start with prefix '{prefix}'.")
+    w = resolve_weights(data, weights)
+    weighted = w is not None
     frame = data.reset_index(drop=True)
     id_col = ".row_id"
     if id is not None:
@@ -394,23 +407,33 @@ def calc_percentage_multi(  # lint-style: ignore FN001,FN003
     else:
         frame = frame.assign(**{id_col: range(1, len(frame) + 1)})
     by_names = by_columns(frame, by)
+    frame = frame.assign(**{".w": np.asarray(w, dtype=float) if weighted else 1.0})
+    keep = [id_col] + by_names + [".w"]
     delimiter = packed_delimiter(frame, option_columns, split)
     if delimiter is not None:
-        long = unpack_long(frame, option_columns[0], [id_col] + by_names, delimiter)
+        long = unpack_long(frame, option_columns[0], keep, delimiter)
     else:
-        long = long_options(frame, [id_col] + by_names, option_columns, prefix, clean_names)
+        long = long_options(frame, keep, option_columns, prefix, clean_names)
     long = drop_rows(long, "option", drop).reset_index(drop=True)
     rows = []
     for outer in group_positions(long, by_names):
         block = long.iloc[outer["positions"]]
         denominator = distinct_count(block[id_col])
+        weight_denominator = block.drop_duplicates(subset=[id_col])[".w"].sum()
         for inner in group_positions(block, ["option"]):
+            ticks = block.iloc[inner["positions"]]
             row = dict(zip(by_names, outer["values"]))
             row["option"] = inner["values"][0]
-            row["n"] = distinct_count(block[id_col].iloc[inner["positions"]])
+            row["n"] = distinct_count(ticks[id_col])
             row["pct"] = r_round(row["n"] / denominator * 100, digits)
+            if weighted:
+                weight_sum = ticks.drop_duplicates(subset=[id_col])[".w"].sum()
+                row["wpct"] = r_round(weight_sum / weight_denominator * 100, digits)
             rows.append(row)
-    out = pd.DataFrame(rows, columns=by_names + ["option", "n", "pct"])
+    columns = by_names + ["option", "n", "pct"]
+    if weighted:
+        columns.append("wpct")
+    out = pd.DataFrame(rows, columns=columns)
     out["n"] = out["n"].astype("int64")
     out = restore_types(out, long, by_names)
     return order_factor(out, "option", sort=sort).reset_index(drop=True)

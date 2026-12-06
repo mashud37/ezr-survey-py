@@ -56,11 +56,13 @@ def summary_chart(data, variable, settings, numeric_var):
 
 
 def multi_table(data, prefix, settings):
-    return calc_percentage_multi(data, prefix, by=settings["by"], sort=settings["sort"], digits=settings["digits"])
+    return calc_percentage_multi(
+        data, prefix, by=settings["by"], sort=settings["sort"], digits=settings["digits"], weights=False
+    )
 
 
 def multi_chart(data, prefix, digits):
-    table = calc_percentage_multi(data, prefix, sort="desc", digits=digits)
+    table = calc_percentage_multi(data, prefix, sort="desc", digits=digits, weights=False)
     if len(table) == 0:
         return None
     return plot_bars(table, title=multiselect_label(prefix))

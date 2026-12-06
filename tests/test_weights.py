@@ -162,6 +162,32 @@ def test_one_weighted_percentage_worked_by_hand():
     assert yes["wpct"] == 90
 
 
+def test_a_check_all_that_apply_table_counts_each_respondents_weight_once():
+    ticked = pd.DataFrame({
+        "id": [1, 2, 3, 4],
+        "group": ["x", "x", "y", "y"],
+        "m_a": ["A", "A", None, None],
+        "m_b": ["B", None, "B", None],
+        "weight": [3, 1, 2, 4],
+    })
+    out = ez.calc_percentage_multi(ticked, "m_", id="id", weights="weight")
+    assert list(out["option"]) == ["a", "b"]
+    assert list(out["n"]) == [2, 2]
+    assert list(out["pct"]) == [67, 67]
+    assert list(out["wpct"]) == [67, 83]
+
+    by_group = ez.calc_percentage_multi(ticked, "m_", id="id", by="group", weights="weight")
+    assert list(by_group["wpct"]) == [100, 75, 100]
+
+    assert "wpct" not in ez.calc_percentage_multi(ticked, "m_", id="id").columns
+    ez.set_weights("weight")
+    try:
+        assert list(ez.calc_percentage_multi(ticked, "m_", id="id")["wpct"]) == [67, 83]
+        assert "wpct" not in ez.calc_percentage_multi(ticked, "m_", id="id", weights=False).columns
+    finally:
+        ez.clear_weights()
+
+
 @pytest.mark.parametrize(
     "column, wording",
     [

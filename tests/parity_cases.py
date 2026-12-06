@@ -390,6 +390,12 @@ def calc_percentage_weight_column():
     return ez.calc_percentage(podracing_column(), "satis_return", weights="survey_weight")
 
 
+def calc_percentage_multi_weight_column():
+    return ez.calc_percentage_multi(
+        podracing_column(), "motivations_", id="respondent_id", by="region", weights="survey_weight"
+    )
+
+
 def set_weights_missing_category():
     ez.use_dataset(podracing_survey)
     return ez.set_weights({"variable": "demo_gender", "Male": 0.5, "Female": 0.5})

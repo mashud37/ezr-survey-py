@@ -173,6 +173,8 @@ cases <- list(
   }),
   calc_percentage_weight_column = quote(calc_percentage(podracing_column, satis_return,
                                                         weights = "survey_weight")),
+  calc_percentage_multi_weight_column = quote(calc_percentage_multi(
+    podracing_column, "motivations_", id = respondent_id, by = region, weights = "survey_weight")),
 
   # ---- Crosstab and compare ----
   crosstab_counts = quote(crosstab(podracing_survey, demo_gender, region)),
