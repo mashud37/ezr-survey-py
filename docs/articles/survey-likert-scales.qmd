@@ -7,11 +7,11 @@ description: >
 jupyter: python3
 ---
 
-A Likert scale question asks for a rating on an ordered scale of words, such as
-"Very bad" to "Very good". The top 2 box score is the share of respondents who
-gave one of the two best answers. `recode_likert()` from the ezrsurvey package
-turns the words into the numbers 1 to 5, and from there the score is one line
-of pandas.
+A Likert scale question asks people for a rating on an ordered scale of words,
+such as "Very bad" to "Very good". The top 2 box score is the share of
+respondents who gave one of the two best answers. `recode_likert()` from the
+ezrsurvey package turns the words into the numbers 1 to 5, and from there the
+score is one line of pandas.
 
 ```sh
 pip install ezrsurvey
@@ -27,24 +27,25 @@ ratings = survey.filter(like="ratings_").apply(ez.recode_likert)
 ((ratings >= 4).mean() * 100).round()
 ```
 
-`podracing_survey` is a practice dataset that comes with the package: 1,000
-simulated fans of a racing series, one row per respondent. They rated six
-features of the races from "Very bad" to "Very good". 56% rated the atmosphere
-good or very good, and 19% the commentary.
+`podracing_survey` is a practice dataset that comes with the package. It holds
+the answers of 1,000 simulated fans of a racing series, with one row for each
+respondent. The fans rated six features of the races from "Very bad" to "Very
+good". 56% of them rated the atmosphere good or very good, and 19% of them
+rated the commentary good or very good.
 
-For a bottom 2 box score, replace `>= 4` with `<= 2`.
+For a bottom 2 box score, we replace `>= 4` with `<= 2`.
 
 ## How the data has to look
 
-The block is a set of columns, one per feature, whose names start the same way.
-Each cell holds the answer in words.
+The block is a set of columns, with one column for each feature, and the names
+of these columns start in the same way. Each cell holds the answer in words.
 
 ```{python}
 survey.filter(like="ratings_").head(3)
 ```
 
-`recode_likert()` takes one such column and returns its scores: 1 for the worst
-answer on the scale, 5 for the best.
+`recode_likert()` takes one such column and returns its scores. The worst
+answer on the scale gets a 1, and the best answer gets a 5.
 
 ## The whole block as a chart
 
@@ -62,19 +63,22 @@ that answer. The number after the name is the mean rating on a scale from 1 to
 
 ## A different scale
 
-Without further word the scale is "Very bad", "Bad", "Ok", "Good", "Very good".
-For any other wording, `levels` lists the answers from worst to best.
+Unless we say otherwise, the scale is "Very bad", "Bad", "Ok", "Good", "Very
+good". For any other wording, `levels` lists the answers from worst to best.
 
 ```{python}
 #| fig-alt: "Stacked bar chart of how likeable three partner brands are on a four-point scale: JawaJuice 2.84, BanthaBrew 2.82, PodTech 2.76."
-likeable = ["Very unlikeable", "Unlikeable", "Likeable", "Very likeable"]
+likeable = ["Very unlikeable",
+            "Unlikeable",
+            "Likeable",
+            "Very likeable"]
 
 ez.plot_rating_grid(survey, "partner_likeability_", levels=likeable)
 ```
 
-An answer that is not on the scale is reported, not dropped without notice. To
-set a scale once and have every later chart and table use it, see
-`register_order()`.
+An answer that is not on the scale is reported to us, and it is not dropped
+without notice. To set a scale once and have every later chart and table use
+it, see `register_order()`.
 
 ## The percentages behind one bar
 
@@ -82,12 +86,17 @@ set a scale once and have every later chart and table use it, see
 answers in the order of the scale.
 
 ```{python}
-scale = ["Very bad", "Bad", "Ok", "Good", "Very good"]
+scale = ["Very bad",
+         "Bad",
+         "Ok",
+         "Good",
+         "Very good"]
 
 ez.calc_percentage(survey, "ratings_venue", levels=scale)
 ```
 
-The top 2 box score of the venue, 38%, is the 27% and the 11% of this table.
+The top 2 box score of the venue is 38%. That is the sum of the 27% and the
+11% in this table.
 
 ## Mean rating
 
@@ -104,9 +113,9 @@ The mean of 3.08 is the number beside "venue" on the chart.
 
 ## Answers worded differently
 
-Exports from different survey tools rarely word a scale the same way.
-`recode_likert()` ignores capital letters and reads numbered answers such as
-"4 - Good". An answer it cannot place becomes a missing value.
+Different survey tools do not very often word a scale in the same way in their
+exports. `recode_likert()` ignores capital letters and reads numbered answers
+such as "4 - Good". An answer that it cannot place becomes a missing value.
 
 ```{python}
 ez.recode_likert(["4 - Good", "very good", "Excellent"])
@@ -115,15 +124,14 @@ ez.recode_likert(["4 - Good", "very good", "Excellent"])
 `synonyms` maps other wordings onto the scale.
 
 ```{python}
-ez.recode_likert(
-    ["Dissatisfied", "Satisfied"],
-    synonyms={"Bad": "Dissatisfied", "Good": "Satisfied"},
-)
+ez.recode_likert(["Dissatisfied", "Satisfied"],
+                 synonyms={"Bad": "Dissatisfied",
+                           "Good": "Satisfied"})
 ```
 
 ## The same table by hand
 
-`value_counts()` from pandas gives the same percentages, with the largest
+`value_counts()` from pandas gives us the same percentages, with the largest
 answer first.
 
 ```{python}
@@ -132,7 +140,7 @@ answer first.
 
 ## Checking the result
 
-Three things show whether the numbers can be trusted. The percentages of one
+Three things show us whether we can trust the numbers. The percentages of one
 question add up to 100 (99 or 101 can happen through rounding). The top 2 box
 score is the sum of the two best rows. And no answer was left without a score.
 

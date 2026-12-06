@@ -88,6 +88,10 @@ rather than the pandas or numpy equivalent where the two disagree:
 - Every exported function has a numpydoc docstring: description, details, Parameters, Returns,
   See Also and Examples, translated from its roxygen block. Examples carry code only, never pasted
   output.
+- Articles and examples follow section 5.1 of the R family's conventions, in writing and in code:
+  a call that does not fit on one line keeps its first argument on the opening line, every further
+  argument or value has a line of its own lined up under the first, and closing brackets end the
+  last line.
 - `tests/test_<module>.py` ports R's `test-<module>.R` case by case.
 - `tests/test_parity.py` compares Python with golden outputs written by the R package
   (`parity/make_fixtures.R`): numbers to 1e-9, text, types, level order, messages and warnings

@@ -8,11 +8,12 @@ description: >
 jupyter: python3
 ---
 
-A sample rarely matches the population it stands for: one region answers more
-often, one gender less. Weighting makes each respondent count for more or less
-until the sample has the shares the population is known to have. `set_weights()`
-from the ezrsurvey package takes those target shares once, and every later
-table is weighted.
+Samples do not very often match the populations that they represent. People
+from one region answer more often than others, people who identify with one
+gender less than others. Weighting a survey makes each respondent count for
+more or less within our calculations until the sample has the shares the real
+population is known to have. `set_weights()` from the ezrsurvey package takes
+those target shares once, and every later table is weighted.
 
 ```sh
 pip install ezrsurvey
@@ -24,41 +25,45 @@ import ezrsurvey as ez
 survey = ez.podracing_survey
 ez.use_dataset(survey)
 
-gender_targets = {"variable": "demo_gender", "Male": 0.49, "Female": 0.49, "Non-binary": 0.02}
-region_targets = {
-    "variable": "region",
-    "Asia": 0.30,
-    "Europe": 0.25,
-    "Latin America": 0.15,
-    "North America": 0.25,
-    "Oceania": 0.05,
-}
+gender_targets = {"variable": "demo_gender",
+                  "Male": 0.49,
+                  "Female": 0.49,
+                  "Non-binary": 0.02}
+region_targets = {"variable": "region",
+                  "Asia": 0.30,
+                  "Europe": 0.25,
+                  "Latin America": 0.15,
+                  "North America": 0.25,
+                  "Oceania": 0.05}
 
 ez.set_weights(gender_targets, region_targets)
 
 ez.calc_percentage(survey, "region")
 ```
 
-`podracing_survey` is a practice dataset that comes with the package: 1,000
-simulated fans of a racing series, one row per respondent. Half of them are
-from North America. Suppose the fans are in fact spread as the targets say.
-`pct` is the share in the sample, and `wpct` is the weighted share, which now
-equals the target.
+`podracing_survey` is a practice dataset that comes with the package. It holds
+the answers of 1,000 simulated fans of a racing series, with one row for each
+respondent. Half of these respondents are from North America. Let us suppose
+that the fans are in fact spread across the regions as the targets say. `pct`
+is the share of each region in the sample. `wpct` is the weighted share, and it
+now equals the target.
 
 ## What the call does
 
-Each target names a column (`variable`) and the share every answer in it should
-have. With one column, a respondent's weight is the target share divided by the
-share in the sample. With several columns no single division fits them all, so
-the weights are adjusted for one column after the other, round after round,
-until every column matches its targets. That is rim weighting, also called
-raking or iterative proportional fitting.
+Each target names a column (`variable`) and the share that every answer in
+that column should have. With one column, the weight of a respondent is the
+target share of their answer divided by the share of that answer in the sample.
+With several columns, no single division fits all of them. The weights are
+then adjusted for one column after the other, round after round, until every
+column matches its targets. This method is called rim weighting. It is also
+known as raking or iterative proportional fitting.
 
-`use_dataset()` names the DataFrame the session works on. With it set,
-`set_weights()` reports at once what the weighting costs (see below).
+`use_dataset()` names the DataFrame that we work on during the session. Once
+it is set, `set_weights()` reports straight away what the weighting costs us
+in precision (see below).
 
-Every answer that occurs in the column needs a share; a missing one is an
-error. Respondents with a blank in a weighting column keep their weight
+Every answer that occurs in the column needs a share, and a missing share is
+an error. Respondents who left a weighting column blank keep their weight
 unadjusted for that column.
 
 ## Every later table is weighted
@@ -66,7 +71,11 @@ unadjusted for that column.
 Tables of percentages gain the `wpct` column.
 
 ```{python}
-scale = ["Very unlikely", "Unlikely", "Not sure", "Likely", "Very likely"]
+scale = ["Very unlikely",
+         "Unlikely",
+         "Not sure",
+         "Likely",
+         "Very likely"]
 
 ez.calc_percentage(survey, "satis_return", levels=scale)
 ```
@@ -78,7 +87,7 @@ weights.
 ez.calc_nps(survey, "nps_value")
 ```
 
-`weights=False` leaves them out for one call, and the score is 7.
+`weights=False` leaves the weights out for one call, and the score is then 7.
 
 ```{python}
 ez.calc_nps(survey, "nps_value", weights=False)
@@ -89,13 +98,15 @@ ez.calc_nps(survey, "nps_value", weights=False)
 ## What the weighting costs
 
 Weighted respondents no longer count equally, and that makes every result less
-precise. The message from `set_weights()` puts a number on it: a design effect
-of 2.24, and an effective sample size of 446. The 1,000 weighted respondents
-are worth as much as 446 unweighted ones. Targets far from the sample cost the
-most: here Asia goes from 6% to 30%.
+precise than it was before. The message from `set_weights()` puts a number on
+this loss. It reports a design effect of 2.24 and an effective sample size of
+446. This means that our 1,000 weighted respondents are worth as much as 446
+unweighted respondents. Targets that are far from the shares in the sample
+cost the most. Here people from Asia make up 6% of the sample and 30% of the
+target.
 
-`weight_vector()` returns the weight of each respondent, to look at or to keep
-as a column.
+`weight_vector()` returns the weight of each respondent, which we can look at
+or keep as a column.
 
 ```{python}
 weights = ez.weight_vector(survey)
@@ -103,9 +114,10 @@ weights = ez.weight_vector(survey)
 weights.describe().round(2)
 ```
 
-The mean weight is always 1. The largest weight here is about 6: one such
-respondent counts as six. A few very large weights are a sign that a target
-group is too thin in the sample to carry its share.
+The mean weight is always 1. The largest weight here is about 6, which means
+that one such respondent counts as six people. A few very large weights are a
+sign that too few people from a target group are in the sample to carry the
+share of that group.
 
 The effective sample size is the squared sum of the weights divided by the sum
 of their squares.
@@ -117,7 +129,7 @@ weights.sum() ** 2 / (weights**2).sum()
 ## Weights for one call only
 
 Any of the tables takes a target in `weights` and uses it for that call alone,
-whatever the session holds.
+whatever weights the session holds.
 
 ```{python}
 ez.calc_percentage(survey, "demo_gender", weights=gender_targets)
@@ -126,7 +138,7 @@ ez.calc_percentage(survey, "demo_gender", weights=gender_targets)
 ## Switching the weights off
 
 `clear_weights()` removes the weights from the session, and `has_weights()`
-says whether any are set.
+says whether any weights are set.
 
 ```{python}
 ez.clear_weights()
@@ -136,13 +148,17 @@ ez.has_weights()
 
 ## The same weights by hand
 
-For one column the weight is the target share divided by the share in the
-sample. The package returns the same numbers.
+For one column, the weight is the target share divided by the share in the
+sample. The package returns the same numbers as our calculation by hand.
 
 ```{python}
 import pandas as pd
 
-targets = pd.Series({"Asia": 0.30, "Europe": 0.25, "Latin America": 0.15, "North America": 0.25, "Oceania": 0.05})
+targets = pd.Series({"Asia": 0.30,
+                     "Europe": 0.25,
+                     "Latin America": 0.15,
+                     "North America": 0.25,
+                     "Oceania": 0.05})
 in_sample = survey["region"].value_counts(normalize=True)
 
 print((targets / in_sample).round(2))
@@ -154,9 +170,10 @@ by_package.groupby(survey["region"]).first().round(2)
 
 ## Checking the result
 
-Two things show whether the weighting worked. The weighted shares of each
-weighting column equal its targets, as in the first table. And the weights
-have a mean of 1, so the weighted number of respondents is the number of rows.
+Two things show us whether the weighting worked. First, the weighted shares of
+each weighting column equal its targets, as in the first table. Second, the
+weights have a mean of 1, so the weighted number of respondents is the number
+of rows.
 
 ```{python}
 print(round(weights.mean(), 6))
@@ -164,9 +181,9 @@ print(round(weights.sum(), 6))
 print(len(survey))
 ```
 
-The weights correct the shares of the columns named in the targets and nothing
-else. A sample drawn in strata or clusters needs a design-based analysis, which
-the package does not provide.
+The weights correct the shares of the columns that are named in the targets,
+and they correct nothing else. A sample that was drawn in strata or clusters
+needs a design-based analysis, and the package does not provide one.
 
 ## Where to next
 

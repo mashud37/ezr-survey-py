@@ -11,9 +11,9 @@ jupyter: python3
 A multiple-response question lets each respondent tick as many options as they
 like, so one person can appear under several answers. It is also called a
 check-all-that-apply, multi-select or "select all that apply" question.
-`calc_percentage_multi()` from the ezrsurvey package counts it in one line on a
-pandas DataFrame: for each option, the number of respondents who ticked it and
-their share of everyone who ticked anything.
+`calc_percentage_multi()` from the ezrsurvey package counts such a question in
+one line on a pandas DataFrame. For each option, it gives the number of
+respondents who ticked it and their share of everyone who ticked anything.
 
 ```sh
 pip install ezrsurvey
@@ -27,33 +27,37 @@ survey = ez.podracing_survey
 ez.calc_percentage_multi(survey, "motivations_", sort="desc")
 ```
 
-`podracing_survey` is a practice dataset that comes with the package: 1,000
-simulated fans of a racing series, one row per respondent. They were asked why
-they follow the races and could tick any of five reasons. `n` is the number of
-respondents who ticked the option, and `pct` is their share in percent. The
-percentages add up to more than 100, because most people ticked more than one
-reason.
+`podracing_survey` is a practice dataset that comes with the package. It holds
+the answers of 1,000 simulated fans of a racing series, with one row for each
+respondent. The fans were asked why they follow the races, and they could tick
+any of five reasons. `n` is the number of respondents who ticked the option,
+and `pct` is their share in percent. The percentages add up to more than 100,
+because most people ticked more than one reason.
 
 ## Answers separated by semicolons in one cell
 
-Google Forms and many spreadsheet exports put everything a respondent ticked
-into a single cell, separated by semicolons or commas. Name that one column and
-the answers are split apart before counting.
+Google Forms and many spreadsheet exports put everything that a respondent
+ticked into a single cell, separated by semicolons or commas. We name that one
+column, and the answers are split apart before the counting.
 
 ```{python}
 import pandas as pd
 
-answers = pd.DataFrame({"reasons": ["Price; Quality", "Price", "", "Service; Price"]})
+answers = pd.DataFrame({"reasons": ["Price; Quality",
+                                    "Price",
+                                    "",
+                                    "Service; Price"]})
 
 ez.calc_percentage_multi(answers, "reasons", sort="desc")
 ```
 
-Three people answered, all three named the price, and the empty row is left
-out. The separator is found by itself (`;`, `|` or `,`, tried in that order).
-When an answer contains a comma of its own, name the separator: `split=";"`.
+Three people answered, all three of them named the price, and the empty row is
+left out. The function finds the separator by itself. It tries `;`, then `|`
+and then `,`. When an answer contains a comma of its own, we name the
+separator with `split=";"`.
 
-`split_multi()` does the splitting only. It adds one column per answer to the
-DataFrame, for use in later steps.
+`split_multi()` does the splitting only. It adds one column for each answer to
+the DataFrame, which we can use in later steps.
 
 ```{python}
 ez.split_multi(answers, "reasons")
@@ -61,9 +65,10 @@ ez.split_multi(answers, "reasons")
 
 ## One column per option
 
-Most survey tools export such a question as a block of columns, one per option,
-whose names start the same way. A cell holds text where the respondent ticked
-the option and is empty where they did not.
+Most survey tools export such a question as a block of columns, with one
+column for each option, and the names of these columns start in the same way.
+A cell holds text where the respondent ticked the option, and it is empty
+where they did not tick it.
 
 ```{python}
 block = survey.filter(like="motivations_")
@@ -71,26 +76,27 @@ block = survey.filter(like="motivations_")
 block.head(4)
 ```
 
-The second argument, `"motivations_"`, is that shared start of the names. Every
-column that starts with it is taken as one option, and the rest of the name
-becomes the label in the table. What the filled cells say does not matter (text,
-"Yes" or 1), only that the others are empty.
+The second argument, `"motivations_"`, is that shared start of the names.
+Every column that starts with it is taken as one option, and the rest of the
+name becomes the label in the table. It does not matter what the filled cells
+say (text, "Yes" or 1). It only matters that the other cells are empty.
 
 ## What the percentage is out of
 
-Each percentage is out of the respondents who ticked at least one option. In the
-practice data that is 978 of the 1,000: the other 22 ticked nothing and are
-treated as not having answered the question. So "speed" is 772 of 978, or 79%.
+Each percentage is out of the respondents who ticked at least one option. In
+the practice data, these are 978 of the 1,000 respondents. The other 22 people
+ticked nothing, and we treat them as not having answered the question. So
+"speed" is 772 of 978, or 79%.
 
-Two other sums are easy to make by mistake. Dividing by all 1,000 rows counts
-people who skipped the question as if they had said no to every option, and
-gives 77%. Dividing by the 2,386 ticks gives 32%, which is the share of ticks,
-not of people.
+Two other sums are easy to make by mistake. If we divide by all 1,000 rows, we
+count the people who skipped the question as if they had said no to every
+option, and we get 77%. If we divide by the 2,386 ticks, we get 32%, which is
+the share of ticks and not the share of people.
 
 ## With your own data
 
-Read the file with pandas, then name the DataFrame and the start of the column
-names (or the one packed column).
+We read the file with pandas first, and then we name the DataFrame and the
+start of the column names (or the one packed column).
 
 ```python
 answers = pd.read_csv("my-survey.csv")
@@ -98,9 +104,13 @@ answers = pd.read_csv("my-survey.csv")
 ez.calc_percentage_multi(answers, "reasons_", sort="desc")
 ```
 
-The DataFrame needs one row per respondent. If a respondent can take up several
-rows, `id` names the column that identifies them, so that each person is counted
-once: `ez.calc_percentage_multi(answers, "reasons_", id="respondent_id")`.
+The DataFrame needs one row for each respondent. If a respondent can take up
+several rows, `id` names the column that identifies them, so that each person
+is counted once.
+
+```python
+ez.calc_percentage_multi(answers, "reasons_", id="respondent_id")
+```
 
 ## Decimal places
 
@@ -113,9 +123,9 @@ ez.calc_percentage_multi(survey, "motivations_", sort="desc", digits=1)
 
 ## Leaving an option out
 
-`drop` removes an option before counting. Respondents who ticked nothing else
-then no longer count as having answered, so the other percentages can rise a
-little.
+`drop` removes an option before the counting. Respondents who ticked nothing
+else then no longer count as having answered, so the other percentages can
+rise a little.
 
 ```{python}
 ez.calc_percentage_multi(survey, "motivations_", sort="desc", drop="betting")
@@ -132,8 +142,8 @@ ez.calc_percentage_multi(survey, "motivations_", by="region")
 
 ## Percentages for part of the sample
 
-To look at some of the respondents only, select their rows first and pass the
-result to `calc_percentage_multi()`.
+To look at only some of the respondents, we select their rows first and pass
+the result to `calc_percentage_multi()`.
 
 ```{python}
 europe = survey[survey["region"] == "Europe"]
@@ -152,9 +162,9 @@ ez.calc_percentage_multi(survey, "motivations_", sort="desc").pipe(ez.plot_bars)
 
 ## The same table by hand
 
-The steps behind the one line, written out in pandas: mark every cell of the
-block that is ticked, count the marks in each column, and divide by the number
-of respondents with at least one mark.
+These are the steps behind the one line, written out in pandas. We mark every
+cell of the block that is ticked and count the marks in each column. Then we
+divide by the number of respondents who have at least one mark.
 
 ```{python}
 ticked = block.notna() & (block != "")
@@ -168,7 +178,7 @@ counts = ticked.sum()
 
 ## Checking the result
 
-Three things show whether the table can be trusted. The percentages add up to
+Three things show us whether we can trust the table. The percentages add up to
 more than 100. No count is larger than the number of respondents who answered.
 And that number is never more than the number of rows.
 

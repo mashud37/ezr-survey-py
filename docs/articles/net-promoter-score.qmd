@@ -7,10 +7,10 @@ description: >
 jupyter: python3
 ---
 
-The Net Promoter Score (NPS) comes from one question: "How likely are you to
-recommend us?", answered from 0 to 10. `calc_nps()` from the ezrsurvey package
-works it out in one line on a pandas DataFrame, together with the three groups
-behind it.
+The Net Promoter Score (NPS) comes from a single question, "How likely are you
+to recommend us?", which people answer on a scale from 0 to 10. `calc_nps()`
+from the ezrsurvey package works out the score in one line on a pandas
+DataFrame, together with the three groups behind it.
 
 ```sh
 pip install ezrsurvey
@@ -24,26 +24,29 @@ survey = ez.podracing_survey
 ez.calc_nps(survey, "nps_value")
 ```
 
-`podracing_survey` is a practice dataset that comes with the package: 1,000
-simulated fans of a racing series, one row per respondent. `nps_value` holds
-their answers from 0 to 10.
+`podracing_survey` is a practice dataset that comes with the package. It holds
+the answers of 1,000 simulated fans of a racing series, with one row for each
+respondent. `nps_value` holds their answers from 0 to 10.
 
 ## How the score is made
 
-Respondents who answer 9 or 10 are promoters, 7 or 8 passives, and 0 to 6
-detractors. The score is the percentage of promoters minus the percentage of
-detractors, so it runs from -100 to 100. Here 32% promoters minus 25%
-detractors gives 7.
+Respondents who answer 9 or 10 are called promoters. Those who answer 7 or 8
+are called passives, and those who answer 0 to 6 are called detractors. The
+score is the percentage of promoters minus the percentage of detractors, so it
+runs from -100 to 100. Here 32% promoters minus 25% detractors gives a score
+of 7.
 
 `n` is the number of valid answers. The three `pct_` columns are the shares of
-the groups, and the last three columns are the counts behind them. The shares
-are part of the result because one score can hide different pictures: 7 from
-32% and 25% is not the same as 7 from 12% and 5%.
+the three groups, and the last three columns are the counts behind them. The
+shares are part of the result because one score can hide different pictures. A
+score of 7 that comes from 32% and 25% is not the same as a score of 7 that
+comes from 12% and 5%.
 
 ## With your own data
 
-Any DataFrame with one row per respondent works. Read the file with pandas,
-then name the DataFrame and the column that holds the 0 to 10 answers.
+Any DataFrame that has one row for each respondent works. We read the file
+with pandas first, and then we name the DataFrame and the column that holds
+the answers from 0 to 10.
 
 ```python
 import pandas as pd
@@ -53,24 +56,24 @@ answers = pd.read_csv("my-survey.csv")
 ez.calc_nps(answers, "recommend")
 ```
 
-Answers stored as text, such as "9 - very likely", are read as their number.
-Blanks and values outside 0 to 10 are left out.
+Answers that are stored as text, such as "9 - very likely", are read as their
+number. Blanks and values outside 0 to 10 are left out.
 
 ## Score by group
 
-`by` gives one score per group.
+`by` gives one score for each group.
 
 ```{python}
 ez.calc_nps(survey, "nps_value", by="region")
 ```
 
-The `n` column shows how many respondents each score rests on. Asia's 25 comes
-from 59 people, so it can move a long way with a few answers.
+The `n` column shows how many respondents each score rests on. The score of 25
+for Asia comes from 59 people, so a few answers can move it a long way.
 
 ## Score for part of the sample
 
-To look at some of the respondents only, select their rows first and pass the
-result to `calc_nps()`.
+To look at only some of the respondents, we select their rows first and pass
+the result to `calc_nps()`.
 
 ```{python}
 europe = survey[survey["region"] == "Europe"]
@@ -100,20 +103,23 @@ ez.plot_nps_gauge(score)
 
 ## Which group a respondent is in
 
-`nps_group()` sorts single answers into the three groups. With `labels=True` it
-returns the group names, which can be kept as a column of their own and counted
-like any other question.
+`nps_group()` sorts single answers into the three groups. With `labels=True`
+it returns the names of the groups. We can keep these names as a column of
+their own and count them like any other question.
 
 ```{python}
-grouped = survey.assign(group=ez.nps_group(survey["nps_value"], labels=True))
+groups = ez.nps_group(survey["nps_value"], labels=True)
+grouped = survey.assign(group=groups)
 
-ez.calc_percentage(grouped, "group", levels=["Detractor", "Passive", "Promoter"])
+ez.calc_percentage(grouped, "group",
+                   levels=["Detractor", "Passive", "Promoter"])
 ```
 
 ## The same score by hand
 
-Without `labels`, `nps_group()` returns -1 for a detractor, 0 for a passive and
-1 for a promoter. The mean of those numbers, times 100, is the score.
+Without `labels`, `nps_group()` returns -1 for a detractor, 0 for a passive
+and 1 for a promoter. The mean of those numbers, multiplied by 100, is the
+score.
 
 ```{python}
 print(ez.nps_group([0, 6, 7, 8, 9, 10]).tolist())
@@ -123,10 +129,10 @@ round(100 * ez.nps_group(survey["nps_value"]).mean())
 
 ## Checking the result
 
-Three sums show whether the result can be trusted. The three shares add up to
+Three sums show us whether we can trust the result. The three shares add up to
 100 (99 or 101 can happen through rounding). The three counts add up to `n`.
-And promoters minus detractors is the score, or one point away from it, because
-each number is rounded by itself.
+And promoters minus detractors is the score, or one point away from it,
+because each number is rounded by itself.
 
 ```{python}
 result = ez.calc_nps(survey, "nps_value").iloc[0]

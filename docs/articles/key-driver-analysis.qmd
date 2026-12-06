@@ -7,11 +7,11 @@ description: >
 jupyter: python3
 ---
 
-A key driver analysis asks which of the rated features matter most for an
-overall result, such as the willingness to recommend. An importance-performance
-analysis sets that importance against how well each feature is rated.
-`calc_importance()` and `ipm_model()` from the ezrsurvey package do both on a
-pandas DataFrame, one line each.
+A key driver analysis asks which of the rated features matter most to people
+for an overall result, such as their willingness to recommend. An
+importance-performance analysis sets that importance against how well people
+rate each feature. `calc_importance()` and `ipm_model()` from the ezrsurvey
+package do both on a pandas DataFrame, in one line each.
 
 ```sh
 pip install ezrsurvey
@@ -25,32 +25,32 @@ survey = ez.podracing_survey
 ez.calc_importance(survey, "nps_value", ez.starts_with("ratings_"))
 ```
 
-`podracing_survey` is a practice dataset that comes with the package: 1,000
-simulated fans of a racing series, one row per respondent. `nps_value` is their
-answer from 0 to 10 to "How likely are you to recommend the races?", and the six
-`ratings_` columns are their ratings of single features from "Very bad" to
-"Very good".
+`podracing_survey` is a practice dataset that comes with the package. It holds
+the answers of 1,000 simulated fans of a racing series, with one row for each
+respondent. `nps_value` is their answer from 0 to 10 to "How likely are you to
+recommend the races?". The six `ratings_` columns are their ratings of single
+features from "Very bad" to "Very good".
 
 `importance` adds up to 100 across the features. Value for money accounts for
-25% of what the ratings explain about the recommendation, the commentary for
-7%.
+25% of what the ratings explain about the recommendation, and the commentary
+accounts for 7%.
 
 ## Why relative weights
 
-Ratings in one survey move together: someone who liked the atmosphere tends to
+Ratings in one survey move together. Someone who liked the atmosphere tends to
 rate the venue well too. An ordinary regression splits such shared influence
-unevenly between the features. Relative weights analysis, the method used here,
-shares it out, so that each feature gets its part of what the ratings explain
-together.
+unevenly between the features. Relative weights analysis is the method that is
+used here. It shares the influence out, so that each feature gets its part of
+what the ratings explain together.
 
 ## The call, piece by piece
 
-The first column named is the outcome, a number per respondent. The features
-follow, as a list of names or by the start of their names with
-`ez.starts_with()`. Ratings in words are turned into the numbers 1 to 5 before
-the analysis; for a scale worded differently, `likert_levels` lists the answers
-from worst to best. Only respondents who answered every question named are
-used.
+The first column that we name is the outcome, which is one number for each
+respondent. The features follow, as a list of names or by the start of their
+names with `ez.starts_with()`. Ratings in words are turned into the numbers 1
+to 5 before the analysis. For a scale that is worded differently,
+`likert_levels` lists the answers from worst to best. Only the respondents who
+answered every question that we named are used.
 
 ```python
 import pandas as pd
@@ -62,9 +62,9 @@ ez.calc_importance(answers, "recommend", ez.starts_with("rating_"))
 
 ## Importance against performance
 
-A feature that matters and is rated badly is where an improvement pays most.
-`ipm_model()` puts the mean rating of each feature (`performance`, from 1 to 5)
-beside its importance.
+An improvement pays most where a feature matters to people and is rated badly.
+`ipm_model()` puts the mean rating of each feature (`performance`, from 1 to
+5) beside its importance.
 
 ```{python}
 model = ez.ipm_model(survey, "nps_value", "ratings_")
@@ -81,28 +81,30 @@ ez.plot_ipm(model)
 
 Features high up matter most, and features to the left are rated worst. Value
 for money is the most important feature and among the worst rated, so it comes
-first. The atmosphere matters almost as much and is rated best: a strength to
-keep. The commentary is rated worst and matters least.
+first. The atmosphere matters almost as much and is rated best, so it is a
+strength to keep. The commentary is rated worst and matters least.
 
 ## A second opinion
 
-`method` changes how importance is measured. `"correlation"` takes each
-feature's correlation with the outcome by itself. It ignores that the ratings
-move together, so the features come out closer to each other.
+`method` changes how importance is measured. `"correlation"` takes the
+correlation of each feature with the outcome by itself. It ignores that the
+ratings move together, so the features come out closer to each other.
 
 ```{python}
-ez.calc_importance(survey, "nps_value", ez.starts_with("ratings_"), method="correlation")
+ez.calc_importance(survey, "nps_value", ez.starts_with("ratings_"),
+                   method="correlation")
 ```
 
-The order is the same as with relative weights, which speaks for the result.
-`method="forest"` uses a random forest (this needs the `drivers` extra,
-`pip install "ezrsurvey[drivers]"`), which also sees effects that are not
-straight lines.
+The order is the same as with relative weights, and that speaks for the
+result. `method="forest"` uses a random forest (this needs the `drivers`
+extra, `pip install "ezrsurvey[drivers]"`), which also sees effects that are
+not straight lines.
 
 ## The same numbers by hand
 
-The correlation method written out in pandas: turn the ratings into numbers,
-correlate each with the outcome, and scale the results to add up to 100.
+This is the correlation method written out in pandas. We turn the ratings into
+numbers, correlate each of them with the outcome, and scale the results so
+that they add up to 100.
 
 ```{python}
 ratings = survey.filter(like="ratings_").apply(ez.recode_likert).astype(float)
@@ -114,9 +116,9 @@ strength = ratings.corrwith(survey["nps_value"]).abs()
 
 ## Checking the result
 
-Two things show whether the table can be trusted. The importance adds up to
-100. And the performance of a feature is its mean rating, worked out here for
-the venue.
+Two things show us whether we can trust the table. The importance adds up to
+100. And the performance of a feature is its mean rating, which is worked out
+here for the venue.
 
 ```{python}
 print(round(model["importance"].sum(), 6))
@@ -125,7 +127,7 @@ print(ratings["ratings_venue"].mean())
 
 Importance here means that a rating and the outcome go together. It does not
 prove that raising the rating raises the outcome. Both functions count every
-respondent equally, also when weights are set for the session.
+respondent equally, even when weights are set for the session.
 
 ## Where to next
 
