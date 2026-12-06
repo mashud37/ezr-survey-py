@@ -1,0 +1,151 @@
+---
+title: "How to calculate the Net Promoter Score in Python"
+description: >
+  Calculate the Net Promoter Score (NPS) from a 0 to 10 recommendation question
+  in Python with one line of ezrsurvey on a pandas DataFrame: the score, the
+  shares of promoters, passives and detractors, by group and as a chart.
+jupyter: python3
+---
+
+The Net Promoter Score (NPS) comes from one question: "How likely are you to
+recommend us?", answered from 0 to 10. `calc_nps()` from the ezrsurvey package
+works it out in one line on a pandas DataFrame, together with the three groups
+behind it.
+
+```sh
+pip install ezrsurvey
+```
+
+```{python}
+import ezrsurvey as ez
+
+survey = ez.podracing_survey
+
+ez.calc_nps(survey, "nps_value")
+```
+
+`podracing_survey` is a practice dataset that comes with the package: 1,000
+simulated fans of a racing series, one row per respondent. `nps_value` holds
+their answers from 0 to 10.
+
+## How the score is made
+
+Respondents who answer 9 or 10 are promoters, 7 or 8 passives, and 0 to 6
+detractors. The score is the percentage of promoters minus the percentage of
+detractors, so it runs from -100 to 100. Here 32% promoters minus 25%
+detractors gives 7.
+
+`n` is the number of valid answers. The three `pct_` columns are the shares of
+the groups, and the last three columns are the counts behind them. The shares
+are part of the result because one score can hide different pictures: 7 from
+32% and 25% is not the same as 7 from 12% and 5%.
+
+## With your own data
+
+Any DataFrame with one row per respondent works. Read the file with pandas,
+then name the DataFrame and the column that holds the 0 to 10 answers.
+
+```python
+import pandas as pd
+
+answers = pd.read_csv("my-survey.csv")
+
+ez.calc_nps(answers, "recommend")
+```
+
+Answers stored as text, such as "9 - very likely", are read as their number.
+Blanks and values outside 0 to 10 are left out.
+
+## Score by group
+
+`by` gives one score per group.
+
+```{python}
+ez.calc_nps(survey, "nps_value", by="region")
+```
+
+The `n` column shows how many respondents each score rests on. Asia's 25 comes
+from 59 people, so it can move a long way with a few answers.
+
+## Score for part of the sample
+
+To look at some of the respondents only, select their rows first and pass the
+result to `calc_nps()`.
+
+```{python}
+europe = survey[survey["region"] == "Europe"]
+
+ez.calc_nps(europe, "nps_value")
+```
+
+## As a chart
+
+`plot_nps()` draws the share of respondents at each answer from 0 to 10,
+coloured by group, with the score in the title.
+
+```{python}
+#| fig-alt: "Bar chart of the answers from 0 to 10 to the recommendation question, with detractors in red, passives in yellow and promoters in green. The most common answers are 8 with 22% and 7 with 20%. The title reads Net Promoter Score of 7."
+ez.plot_nps(survey, "nps_value")
+```
+
+The group shares on the chart are the sums of the rounded bars, so they can
+differ by a point from the table.
+
+`plot_nps_gauge()` takes the score alone and marks it on a scale from -100 to
+100.
+
+```{python}
+#| fig-alt: "Gauge from -100 to 100 in four bands: needs work below 0, good up to 30, great up to 70, excellent above. A marker sits at 7, in the good band."
+score = ez.calc_nps(survey, "nps_value")["nps"].iloc[0]
+
+ez.plot_nps_gauge(score)
+```
+
+## Which group a respondent is in
+
+`nps_group()` sorts single answers into the three groups. With `labels=True` it
+returns the group names, which can be kept as a column of their own and counted
+like any other question.
+
+```{python}
+grouped = survey.assign(group=ez.nps_group(survey["nps_value"], labels=True))
+
+ez.calc_percentage(grouped, "group", levels=["Detractor", "Passive", "Promoter"])
+```
+
+## The same score by hand
+
+Without `labels`, `nps_group()` returns -1 for a detractor, 0 for a passive and
+1 for a promoter. The mean of those numbers, times 100, is the score.
+
+```{python}
+print(ez.nps_group([0, 6, 7, 8, 9, 10]).tolist())
+
+round(100 * ez.nps_group(survey["nps_value"]).mean())
+```
+
+## Checking the result
+
+Three sums show whether the result can be trusted. The three shares add up to
+100 (99 or 101 can happen through rounding). The three counts add up to `n`.
+And promoters minus detractors is the score, or one point away from it, because
+each number is rounded by itself.
+
+```{python}
+result = ez.calc_nps(survey, "nps_value").iloc[0]
+
+print(result["pct_detractors"] + result["pct_passives"] + result["pct_promoters"])
+print(result["detractors"] + result["passives"] + result["promoters"])
+print(result["pct_promoters"] - result["pct_detractors"])
+```
+
+## Where to next
+
+- How far a score or a percentage can be trusted:
+  [How to calculate the margin of error and relative standard error of a survey estimate in Python](survey-margin-of-error.qmd).
+- A sample that does not match the population:
+  [How to weight survey data in Python by rim weighting](survey-weighting-raking.qmd).
+- What drives the answers to the recommendation question:
+  [How to run a key driver and importance-performance analysis of survey data in Python](key-driver-analysis.qmd).
+- The same steps in R:
+  [How to calculate the Net Promoter Score in R](https://mashud37.github.io/ezr-research/ezr-survey/articles/net-promoter-score.html).

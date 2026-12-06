@@ -1,0 +1,150 @@
+---
+title: "How to calculate the margin of error and relative standard error of a survey estimate in Python"
+description: >
+  Calculate the margin of error, the standard error and the relative standard
+  error of a survey percentage or mean in Python with one line of ezrsurvey on
+  a pandas DataFrame, for one question, a block of questions or each group.
+jupyter: python3
+---
+
+A survey asks a sample, so each percentage would come out a little differently
+with another sample. The margin of error and the relative standard error say by
+how much. `diagnose()` from the ezrsurvey package works out both in one line on
+a pandas DataFrame.
+
+```sh
+pip install ezrsurvey
+```
+
+```{python}
+import ezrsurvey as ez
+
+survey = ez.podracing_survey
+
+ez.diagnose(survey, "demo_gender")
+```
+
+`podracing_survey` is a practice dataset that comes with the package: 1,000
+simulated fans of a racing series, one row per respondent. The row reads: of
+the 951 respondents who gave their gender (`n`), 55.2% gave the most common
+answer (`estimate`), and the margin of error (`moe`) is 3.16 percentage points.
+With 95% confidence the share among all fans lies between 52.0% and 58.4%.
+
+`se` is the standard error, the margin before it is multiplied by 1.96. `rse`
+is the relative standard error: the standard error in percent of the estimate.
+`precision` puts the relative standard error into words.
+
+For a question with answers in words, the estimate is always the share of the
+most common answer.
+
+## From a percentage and a sample size
+
+For a percentage taken from a report, two numbers are enough: the percentage
+and the number of respondents behind it. `se_prop()` gives the standard error
+and `margin_of_error()` turns it into the margin. `pctp=True` asks for
+percentage points.
+
+```{python}
+ez.margin_of_error(ez.se_prop(0.55, 951, pctp=True))
+```
+
+A share of 26% among 1,000 respondents:
+
+```{python}
+ez.margin_of_error(ez.se_prop(0.26, 1000, pctp=True))
+```
+
+## Relative standard error
+
+`rse()` divides a standard error by its estimate. It makes a percentage and a
+rating comparable, and it is the number behind the `precision` column.
+
+```{python}
+ez.rse(55.2, ez.se_prop(0.552, 951, pctp=True))
+```
+
+## Another confidence level
+
+The margin is the standard error times `z`. The usual 1.96 gives 95%
+confidence, and 2.58 gives 99%.
+
+```{python}
+ez.margin_of_error(ez.se_prop(0.55, 951, pctp=True), z=2.58)
+```
+
+`diagnose()` takes the same `z`.
+
+## The margin of a mean
+
+For a column of numbers the estimate is the mean, and the margin is in the
+units of the question. The recommendation question is answered from 0 to 10.
+
+```{python}
+ez.diagnose(survey, "nps_value")
+```
+
+The mean answer is 7.56, give or take 0.11 points.
+
+## Several questions at once
+
+`diagnose()` takes any number of columns, by name or by the start of their
+names.
+
+```{python}
+ez.diagnose(survey, ez.starts_with("ratings_"))
+```
+
+## Within groups
+
+`by` works out the margin inside each group.
+
+```{python}
+ez.diagnose(survey, "demo_gender", by="region")
+```
+
+The margin grows as the group shrinks. For the 40 respondents from Oceania it
+is 15.4 points, so their 55% could be anything from 40% to 70%.
+
+## The whole survey in a few lines
+
+`precision_summary()` looks at every suitable column and writes the result as
+sentences for a report's notes.
+
+```{python}
+print(ez.precision_summary(survey))
+```
+
+## The same margin by hand
+
+The standard error of a share `p` among `n` respondents is the square root of
+`p * (1 - p) / n`. Times 1.96, and times 100 for percentage points, it is the
+margin of the first table.
+
+```{python}
+p = 0.552
+n = 951
+
+round(100 * 1.96 * (p * (1 - p) / n) ** 0.5, 2)
+```
+
+## Checking the result
+
+No percentage has a wider margin than a share of 50% on the same number of
+respondents. For the full sample of 1,000 that ceiling is 3.1 points, and every
+margin worked out on all respondents has to be below it.
+
+```{python}
+ez.margin_of_error(ez.se_prop(0.5, 1000, pctp=True))
+```
+
+These formulas are for a simple random sample. For weighted data, pass the
+effective sample size as `n`; the weighting article shows where to read it.
+
+## Where to next
+
+- Weights and the effective sample size:
+  [How to weight survey data in Python by rim weighting](survey-weighting-raking.qmd).
+- The percentages themselves:
+  [How to calculate percentages for a survey question in Python](survey-percentages.qmd).
+- The same steps in R:
+  [How to calculate the margin of error for a survey percentage in R](https://mashud37.github.io/ezr-research/ezr-survey/articles/survey-margin-of-error.html).

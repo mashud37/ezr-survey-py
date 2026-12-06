@@ -23,6 +23,11 @@ website:
         menu:
           - articles/survey-percentages.qmd
           - articles/survey-check-all-that-apply.qmd
+          - articles/survey-likert-scales.qmd
+          - articles/net-promoter-score.qmd
+          - articles/survey-margin-of-error.qmd
+          - articles/survey-weighting-raking.qmd
+          - articles/key-driver-analysis.qmd
           - articles/banner-tables.qmd
           - articles/countries-and-currency.qmd
           - articles/powerpoint-decks.qmd

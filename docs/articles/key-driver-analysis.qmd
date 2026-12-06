@@ -1,0 +1,137 @@
+---
+title: "How to run a key driver and importance-performance analysis of survey data in Python"
+description: >
+  Run a key driver analysis of survey ratings in Python with one line of
+  ezrsurvey on a pandas DataFrame: relative weights for the importance of each
+  feature, and an importance-performance chart that shows what to fix first.
+jupyter: python3
+---
+
+A key driver analysis asks which of the rated features matter most for an
+overall result, such as the willingness to recommend. An importance-performance
+analysis sets that importance against how well each feature is rated.
+`calc_importance()` and `ipm_model()` from the ezrsurvey package do both on a
+pandas DataFrame, one line each.
+
+```sh
+pip install ezrsurvey
+```
+
+```{python}
+import ezrsurvey as ez
+
+survey = ez.podracing_survey
+
+ez.calc_importance(survey, "nps_value", ez.starts_with("ratings_"))
+```
+
+`podracing_survey` is a practice dataset that comes with the package: 1,000
+simulated fans of a racing series, one row per respondent. `nps_value` is their
+answer from 0 to 10 to "How likely are you to recommend the races?", and the six
+`ratings_` columns are their ratings of single features from "Very bad" to
+"Very good".
+
+`importance` adds up to 100 across the features. Value for money accounts for
+25% of what the ratings explain about the recommendation, the commentary for
+7%.
+
+## Why relative weights
+
+Ratings in one survey move together: someone who liked the atmosphere tends to
+rate the venue well too. An ordinary regression splits such shared influence
+unevenly between the features. Relative weights analysis, the method used here,
+shares it out, so that each feature gets its part of what the ratings explain
+together.
+
+## The call, piece by piece
+
+The first column named is the outcome, a number per respondent. The features
+follow, as a list of names or by the start of their names with
+`ez.starts_with()`. Ratings in words are turned into the numbers 1 to 5 before
+the analysis; for a scale worded differently, `likert_levels` lists the answers
+from worst to best. Only respondents who answered every question named are
+used.
+
+```python
+import pandas as pd
+
+answers = pd.read_csv("my-survey.csv")
+
+ez.calc_importance(answers, "recommend", ez.starts_with("rating_"))
+```
+
+## Importance against performance
+
+A feature that matters and is rated badly is where an improvement pays most.
+`ipm_model()` puts the mean rating of each feature (`performance`, from 1 to 5)
+beside its importance.
+
+```{python}
+model = ez.ipm_model(survey, "nps_value", "ratings_")
+
+model
+```
+
+`plot_ipm()` draws the two against each other.
+
+```{python}
+#| fig-alt: "Scatter chart of six features with mean rating from 1 to 5 across and importance in percent upwards. Value sits highest at 25% with a rating below 3, in the band marked bad. Atmosphere is almost as important at 24% with a rating of 3.6. Commentary is lowest on both."
+ez.plot_ipm(model)
+```
+
+Features high up matter most, and features to the left are rated worst. Value
+for money is the most important feature and among the worst rated, so it comes
+first. The atmosphere matters almost as much and is rated best: a strength to
+keep. The commentary is rated worst and matters least.
+
+## A second opinion
+
+`method` changes how importance is measured. `"correlation"` takes each
+feature's correlation with the outcome by itself. It ignores that the ratings
+move together, so the features come out closer to each other.
+
+```{python}
+ez.calc_importance(survey, "nps_value", ez.starts_with("ratings_"), method="correlation")
+```
+
+The order is the same as with relative weights, which speaks for the result.
+`method="forest"` uses a random forest (this needs the `drivers` extra,
+`pip install "ezrsurvey[drivers]"`), which also sees effects that are not
+straight lines.
+
+## The same numbers by hand
+
+The correlation method written out in pandas: turn the ratings into numbers,
+correlate each with the outcome, and scale the results to add up to 100.
+
+```{python}
+ratings = survey.filter(like="ratings_").apply(ez.recode_likert).astype(float)
+
+strength = ratings.corrwith(survey["nps_value"]).abs()
+
+(100 * strength / strength.sum()).round(1)
+```
+
+## Checking the result
+
+Two things show whether the table can be trusted. The importance adds up to
+100. And the performance of a feature is its mean rating, worked out here for
+the venue.
+
+```{python}
+print(round(model["importance"].sum(), 6))
+print(ratings["ratings_venue"].mean())
+```
+
+Importance here means that a rating and the outcome go together. It does not
+prove that raising the rating raises the outcome. Both functions count every
+respondent equally, also when weights are set for the session.
+
+## Where to next
+
+- The ratings themselves:
+  [How to calculate top 2 box scores for Likert scale data in Python](survey-likert-scales.qmd).
+- The outcome used here:
+  [How to calculate the Net Promoter Score in Python](net-promoter-score.qmd).
+- The same steps in R:
+  [How to run a key driver analysis in R with relative weights](https://mashud37.github.io/ezr-research/ezr-survey/articles/key-driver-analysis.html).
