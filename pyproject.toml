@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "ezrsurvey"
 version = "0.8.0"
-description = "Single-line helpers for consumer survey analysis: the Python port of the R package ezrsurvey."
+description = "Single-line helpers for consumer survey analysis on pandas: the Python port of the R package ezrsurvey."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -17,10 +17,23 @@ dependencies = [
     "plotnine>=0.13",
     "pyyaml>=6.0",
 ]
+keywords = [
+    "survey",
+    "survey analysis",
+    "market research",
+    "crosstab",
+    "banner tables",
+    "likert",
+    "net promoter score",
+    "weighting",
+    "raking",
+    "pandas",
+]
 classifiers = [
     "Programming Language :: Python :: 3",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
+    "Intended Audience :: Science/Research",
     "Topic :: Scientific/Engineering :: Information Analysis",
 ]
 

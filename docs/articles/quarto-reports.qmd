@@ -1,5 +1,8 @@
 ---
-title: "Quarto reports"
+title: "Survey reports with Quarto in Python"
+description: >
+  A survey report you edit once and render again each wave, as HTML, PDF, Word
+  or PowerPoint.
 jupyter: python3
 ---
 

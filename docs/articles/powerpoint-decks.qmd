@@ -1,5 +1,8 @@
 ---
-title: "PowerPoint decks"
+title: "PowerPoint decks from survey results in Python"
+description: >
+  Turn survey tables and charts into a PowerPoint deck from Python: in one call,
+  slide by slide, or on your organisation's template.
 jupyter: python3
 ---
 

@@ -1,5 +1,8 @@
 ---
 title: "Getting started with ezrsurvey"
+description: >
+  A whole survey analysis in Python on the practice data: percentages, Net
+  Promoter Score, drivers of satisfaction, precision and saving the results.
 jupyter: python3
 ---
 

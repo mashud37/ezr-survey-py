@@ -1,5 +1,8 @@
 ---
-title: "Banner tables"
+title: "Crosstabs and banner tables in Python"
+description: >
+  Build a survey crosstab or a full banner table in Python: questions down the
+  side, groups across the top, with weighting and export.
 jupyter: python3
 ---
 
