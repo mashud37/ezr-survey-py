@@ -22,6 +22,7 @@ website:
       - text: Articles
         menu:
           - articles/survey-percentages.qmd
+          - articles/survey-check-all-that-apply.qmd
           - articles/banner-tables.qmd
           - articles/countries-and-currency.qmd
           - articles/powerpoint-decks.qmd

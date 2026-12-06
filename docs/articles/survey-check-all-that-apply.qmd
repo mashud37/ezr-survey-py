@@ -1,0 +1,192 @@
+---
+title: "How to count multiple-response survey answers in Python"
+description: >
+  Count a multiple-response (check-all-that-apply) survey question in Python
+  with one line of ezrsurvey on a pandas DataFrame: the share of respondents
+  who ticked each option, from a block of columns or from answers separated by
+  semicolons in one cell.
+jupyter: python3
+---
+
+A multiple-response question lets each respondent tick as many options as they
+like, so one person can appear under several answers. It is also called a
+check-all-that-apply, multi-select or "select all that apply" question.
+`calc_percentage_multi()` from the ezrsurvey package counts it in one line on a
+pandas DataFrame: for each option, the number of respondents who ticked it and
+their share of everyone who ticked anything.
+
+```sh
+pip install ezrsurvey
+```
+
+```{python}
+import ezrsurvey as ez
+
+survey = ez.podracing_survey
+
+ez.calc_percentage_multi(survey, "motivations_", sort="desc")
+```
+
+`podracing_survey` is a practice dataset that comes with the package: 1,000
+simulated fans of a racing series, one row per respondent. They were asked why
+they follow the races and could tick any of five reasons. `n` is the number of
+respondents who ticked the option, and `pct` is their share in percent. The
+percentages add up to more than 100, because most people ticked more than one
+reason.
+
+## Answers separated by semicolons in one cell
+
+Google Forms and many spreadsheet exports put everything a respondent ticked
+into a single cell, separated by semicolons or commas. Name that one column and
+the answers are split apart before counting.
+
+```{python}
+import pandas as pd
+
+answers = pd.DataFrame({"reasons": ["Price; Quality", "Price", "", "Service; Price"]})
+
+ez.calc_percentage_multi(answers, "reasons", sort="desc")
+```
+
+Three people answered, all three named the price, and the empty row is left
+out. The separator is found by itself (`;`, `|` or `,`, tried in that order).
+When an answer contains a comma of its own, name the separator: `split=";"`.
+
+`split_multi()` does the splitting only. It adds one column per answer to the
+DataFrame, for use in later steps.
+
+```{python}
+ez.split_multi(answers, "reasons")
+```
+
+## One column per option
+
+Most survey tools export such a question as a block of columns, one per option,
+whose names start the same way. A cell holds text where the respondent ticked
+the option and is empty where they did not.
+
+```{python}
+block = survey.filter(like="motivations_")
+
+block.head(4)
+```
+
+The second argument, `"motivations_"`, is that shared start of the names. Every
+column that starts with it is taken as one option, and the rest of the name
+becomes the label in the table. What the filled cells say does not matter (text,
+"Yes" or 1), only that the others are empty.
+
+## What the percentage is out of
+
+Each percentage is out of the respondents who ticked at least one option. In the
+practice data that is 978 of the 1,000: the other 22 ticked nothing and are
+treated as not having answered the question. So "speed" is 772 of 978, or 79%.
+
+Two other sums are easy to make by mistake. Dividing by all 1,000 rows counts
+people who skipped the question as if they had said no to every option, and
+gives 77%. Dividing by the 2,386 ticks gives 32%, which is the share of ticks,
+not of people.
+
+## With your own data
+
+Read the file with pandas, then name the DataFrame and the start of the column
+names (or the one packed column).
+
+```python
+answers = pd.read_csv("my-survey.csv")
+
+ez.calc_percentage_multi(answers, "reasons_", sort="desc")
+```
+
+The DataFrame needs one row per respondent. If a respondent can take up several
+rows, `id` names the column that identifies them, so that each person is counted
+once: `ez.calc_percentage_multi(answers, "reasons_", id="respondent_id")`.
+
+## Decimal places
+
+Percentages are rounded to whole numbers. `digits` sets the number of decimal
+places.
+
+```{python}
+ez.calc_percentage_multi(survey, "motivations_", sort="desc", digits=1)
+```
+
+## Leaving an option out
+
+`drop` removes an option before counting. Respondents who ticked nothing else
+then no longer count as having answered, so the other percentages can rise a
+little.
+
+```{python}
+ez.calc_percentage_multi(survey, "motivations_", sort="desc", drop="betting")
+```
+
+## Percentages within groups
+
+`by` splits the respondents into groups. Each percentage is then out of the
+respondents in that group who ticked at least one option.
+
+```{python}
+ez.calc_percentage_multi(survey, "motivations_", by="region")
+```
+
+## Percentages for part of the sample
+
+To look at some of the respondents only, select their rows first and pass the
+result to `calc_percentage_multi()`.
+
+```{python}
+europe = survey[survey["region"] == "Europe"]
+
+ez.calc_percentage_multi(europe, "motivations_", sort="desc")
+```
+
+## As a chart
+
+The table goes straight into `plot_bars()`.
+
+```{python}
+#| fig-alt: "Horizontal bar chart of the reasons for following the races in the practice survey, largest first: speed 79%, drivers 54%, social 45%, tradition 36%, betting 30%."
+ez.calc_percentage_multi(survey, "motivations_", sort="desc").pipe(ez.plot_bars)
+```
+
+## The same table by hand
+
+The steps behind the one line, written out in pandas: mark every cell of the
+block that is ticked, count the marks in each column, and divide by the number
+of respondents with at least one mark.
+
+```{python}
+ticked = block.notna() & (block != "")
+
+answered = ticked.any(axis=1).sum()
+print(answered)
+
+counts = ticked.sum()
+(100 * counts / answered).round()
+```
+
+## Checking the result
+
+Three things show whether the table can be trusted. The percentages add up to
+more than 100. No count is larger than the number of respondents who answered.
+And that number is never more than the number of rows.
+
+```{python}
+result = ez.calc_percentage_multi(survey, "motivations_")
+
+print(result["pct"].sum())
+print(result["n"].max())
+print(answered)
+print(len(survey))
+```
+
+## Where to next
+
+- A question with one answer per respondent:
+  [How to calculate percentages for a survey question in Python](survey-percentages.qmd).
+- A multiple-response question against groups in one full table:
+  [Banner tables](banner-tables.qmd).
+- Putting the answers in a fixed order: `register_order()`.
+- The same steps in R:
+  [How to analyse check-all-that-apply survey questions in R](https://mashud37.github.io/ezr-research/ezr-survey/articles/survey-check-all-that-apply.html).

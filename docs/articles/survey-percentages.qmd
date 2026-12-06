@@ -201,7 +201,7 @@ print(len(survey))
 ## Where to next
 
 - A question where respondents tick several answers needs a different base:
-  `calc_percentage_multi()`.
+  [How to count multiple-response survey answers in Python](survey-check-all-that-apply.qmd).
 - Two questions against each other: `crosstab()`, and
   [Banner tables](banner-tables.qmd) for a full table of questions by groups.
 - A sample that does not match the population: `set_weights()`.
