@@ -1,0 +1,42 @@
+{
+  "messages": [],
+  "warnings": [],
+  "kind": "frame",
+  "columns": {
+    "region": {
+      "type": "character"
+    },
+    "variable": {
+      "type": "character"
+    },
+    "type": {
+      "type": "character"
+    },
+    "unit": {
+      "type": "character"
+    },
+    "n": {
+      "type": "integer"
+    },
+    "n_eff": {
+      "type": "numeric"
+    },
+    "estimate": {
+      "type": "numeric"
+    },
+    "se": {
+      "type": "numeric"
+    },
+    "rse": {
+      "type": "numeric"
+    },
+    "moe": {
+      "type": "numeric"
+    },
+    "precision": {
+      "type": "character"
+    }
+  },
+  "names": ["region", "variable", "type", "unit", "n", "n_eff", "estimate", "se", "rse", "moe", "precision"],
+  "attrs": {}
+}

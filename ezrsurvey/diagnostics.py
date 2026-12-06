@@ -17,11 +17,11 @@ from .rbase import (
     r_mean,
     r_round,
     r_sd,
-    table_desc,
 )
 from .recode import na_blank
 from .select import all_of, select_columns
 from .tables import group_positions
+from .weights import resolve_weights, weight_diagnostics, wtd_sd
 
 TYPES = ["auto", "mean", "prop"]
 Z_95 = 1.96
@@ -83,7 +83,8 @@ def se_prop(p, n, pctp=False):
     ``pctp=True`` for percentage points, the form used in report footnotes and
     the one `margin_of_error()` needs if you want the margin in points. Inputs
     above 1 are treated as percentages and divided by 100, so ``se_prop(33, n)``
-    and ``se_prop(0.33, n)`` agree.
+    and ``se_prop(0.33, n)`` agree. With weighted data, pass the effective
+    sample size as `n` (see `diagnose()`).
 
     Parameters
     ----------
@@ -249,22 +250,46 @@ def rse_rating(rse):
     return ratings[0]
 
 
-def diagnose_one(x, kind, z):
-    """One row of diagnostics for one column: its estimate, error, margin and rating."""
+def effective_n(weights):
+    return weight_diagnostics(weights)["n_eff"] if len(weights) else 0
+
+
+def diagnose_one(x, kind, z, w=None):
+    """One row of diagnostics for one column: its estimate, error, margin and rating.
+
+    With weights `w`, the estimate is weighted and the error uses the effective
+    sample size of the answering rows, sum(w)^2 / sum(w^2).
+    """
     if kind == "auto":
         kind = "mean" if is_numeric_vector(x) else "prop"
     if kind == "mean":
         numbers = ensure_numeric(x, quiet=True)
-        n = int(numbers.notna().sum())
-        estimate = r_mean(numbers)
-        se = se_mean(numbers)
+        answered = numbers.notna().to_numpy()
+        n = int(answered.sum())
+        if w is None:
+            n_eff = n
+            estimate = r_mean(numbers)
+            se = se_mean(numbers)
+        else:
+            w_answered = np.asarray(w, dtype=float)[answered]
+            values = numbers.to_numpy(dtype=float)[answered]
+            n_eff = effective_n(w_answered)
+            estimate = float(np.sum(w_answered * values) / np.sum(w_answered)) if n else np.nan
+            se = wtd_sd(values, w_answered) / math.sqrt(n_eff) if n >= 2 else np.nan
         unit = "points"
     else:
-        answers = [value for value in na_blank(as_character(x)) if not is_missing(value)]
+        cleaned = list(na_blank(as_character(x)))
+        answered = np.array([not is_missing(value) for value in cleaned], dtype=bool)
+        answers = [value for value, kept in zip(cleaned, answered) if kept]
         n = len(answers)
-        share = table_desc(answers)[0][1] / n if n else np.nan
+        w_answered = np.ones(n) if w is None else np.asarray(w, dtype=float)[answered]
+        n_eff = effective_n(w_answered)
+        totals = {}
+        for answer, weight in zip(answers, w_answered):
+            totals[answer] = totals.get(answer, 0.0) + weight
+        share = max(totals.values()) / w_answered.sum() if n else np.nan
         estimate = 100 * share
-        se = 100 * se_prop(share, n) if n else np.nan
+        se = 100 * se_prop(share, n_eff) if n else np.nan
         unit = "ppt"
     if estimate != 0:
         relative = se / estimate * 100
@@ -276,6 +301,7 @@ def diagnose_one(x, kind, z):
         "type": kind,
         "unit": unit,
         "n": n,
+        "n_eff": n_eff,
         "estimate": estimate,
         "se": se,
         "rse": relative,
@@ -284,19 +310,19 @@ def diagnose_one(x, kind, z):
     }
 
 
-def diagnose_rows(frame, variables, kind, z):
+def diagnose_rows(frame, variables, kind, z, weights):
     run = progress_start(len(variables))
     rows = []
     for i, variable in enumerate(variables, start=1):
         progress_item(run, i, variable)
         row = {"variable": variable}
-        row.update(diagnose_one(frame[variable], kind, z))
+        row.update(diagnose_one(frame[variable], kind, z, weights))
         rows.append(row)
     progress_done(run)
     return rows
 
 
-def diagnose(data=None, *columns, type="auto", by=None, z=Z_95, digits=2):  # lint-style: ignore FN001
+def diagnose(data=None, *columns, type="auto", by=None, z=Z_95, digits=2, weights=None):  # lint-style: ignore FN001,FN003
     """Survey precision diagnostics for one or more columns.
 
     The headline diagnostics wrapper: for each selected column it auto-detects
@@ -312,6 +338,12 @@ def diagnose(data=None, *columns, type="auto", by=None, z=Z_95, digits=2):  # li
     case among the observed categories, so it is a sensible headline). The
     ``precision`` column is the five-band rating from `rse_rating()`. For the
     narrative bullet-point version see `precision_summary()`.
+
+    With weights, the estimate is weighted and its standard error uses the
+    effective sample size of the rows that answered, ``sum(w)^2 / sum(w^2)``
+    (Kish, 1965), in place of ``n``. This allows for the precision that
+    weighting costs. It does not allow for strata or clusters; for those use the
+    survey package.
 
     Parameters
     ----------
@@ -329,12 +361,18 @@ def diagnose(data=None, *columns, type="auto", by=None, z=Z_95, digits=2):  # li
         (95%).
     digits : int
         Decimal places for the numeric output columns. Default 2.
+    weights : bool, str, dict or list, optional
+        Survey weighting: None (default) uses the session weights from
+        `set_weights()` if set; False forces unweighted; or pass an ad-hoc
+        scheme or the name of a weight column.
 
     Returns
     -------
     pandas.DataFrame
         One row per column (per group), with ``variable``, ``type``, ``unit``,
-        ``n``, ``estimate``, ``se``, ``rse``, ``moe`` and ``precision``. For
+        ``n``, ``n_eff``, ``estimate``, ``se``, ``rse``, ``moe`` and
+        ``precision``. ``n_eff`` is the effective sample size, equal to ``n``
+        without weights. For
         type "mean", ``unit`` is "points"; for proportions it is "ppt"
         (percentage points) and ``estimate`` is a percentage.
 
@@ -353,18 +391,20 @@ def diagnose(data=None, *columns, type="auto", by=None, z=Z_95, digits=2):  # li
     variables = select_columns(data, resolved["selections"])
     if not variables:
         raise ValueError("Select at least one column to diagnose.")
+    weights_all = resolve_weights(data, weights)
     by_names = select_columns(data, by) if by is not None else []
     rows = []
     for group in group_positions(data, by_names):
         block = data.iloc[group["positions"]].reset_index(drop=True)
-        for row in diagnose_rows(block, variables, kind, z):
+        block_weights = None if weights_all is None else np.asarray(weights_all)[group["positions"]]
+        for row in diagnose_rows(block, variables, kind, z, block_weights):
             keyed = dict(zip(by_names, group["values"]))
             keyed.update(row)
             rows.append(keyed)
-    columns_out = by_names + ["variable", "type", "unit", "n", "estimate", "se", "rse", "moe", "precision"]
+    columns_out = by_names + ["variable", "type", "unit", "n", "n_eff", "estimate", "se", "rse", "moe", "precision"]
     out = pd.DataFrame(rows, columns=columns_out)
     out["n"] = out["n"].astype("int64")
-    for column in ("estimate", "se", "rse", "moe"):
+    for column in ("n_eff", "estimate", "se", "rse", "moe"):
         out[column] = r_round(out[column].astype(float), digits)
     return out
 
@@ -403,7 +443,7 @@ class EzrsurveyPrecision(dict):
         return f"<p><strong>Survey precision summary</strong></p><ul>{items}</ul>"
 
 
-def precision_summary(data=None, *columns, z=Z_95):  # lint-style: ignore FN001
+def precision_summary(data=None, *columns, z=Z_95, weights=None):  # lint-style: ignore FN001
     """Plain-language survey precision summary.
 
     Distils a whole survey's sampling precision into a few bullet points: the
@@ -427,6 +467,10 @@ def precision_summary(data=None, *columns, z=Z_95):  # lint-style: ignore FN001
         free text or an identifier.
     z : float
         Confidence multiplier for the margins of error. Default 1.96 (95%).
+    weights : bool, str, dict or list, optional
+        Survey weighting: None (default) uses the session weights from
+        `set_weights()` if set; False forces unweighted; or pass an ad-hoc
+        scheme or the name of a weight column.
 
     Returns
     -------
@@ -450,7 +494,7 @@ def precision_summary(data=None, *columns, z=Z_95):  # lint-style: ignore FN001
     variables = [name for name in variables if is_numeric_vector(data[name]) or is_categorical_like(data[name])]
     if not variables:
         raise ValueError("No numeric or categorical variables found to assess.")
-    table = diagnose(data, all_of(variables), z=z)
+    table = diagnose(data, all_of(variables), z=z, weights=weights)
     confidence = round((2 * pnorm(z) - 1) * 100)
     n_total = len(data)
     point = table[table["type"] == "mean"]
@@ -467,10 +511,16 @@ def precision_summary(data=None, *columns, z=Z_95):  # lint-style: ignore FN001
             f"(up to +/-{point['moe'].max(skipna=True):.2f}) at {confidence:g}% confidence."
         )
     if len(prop) > 0:
-        worst = z * se_prop(0.5, float(prop["n"].median()), pctp=True)
+        worst = z * se_prop(0.5, float(prop["n_eff"].median()), pctp=True)
         bullets.append(
             f"Percentages carry a sampling margin of about +/-{prop['moe'].median(skipna=True):.1f} percentage "
             f"points (worst case +/-{worst:.1f} at a 50/50 split)."
+        )
+    weights_all = resolve_weights(data, weights)
+    if weights_all is not None:
+        deff = weight_diagnostics(weights_all)["deff"]
+        bullets.append(
+            f"Weighted: margins use the effective sample size, the base divided by the design effect of {deff:.2f}."
         )
     bullets.append(f"Overall relative standard error of about {median_rse:.1f}% -- {rating}.")
     return EzrsurveyPrecision(n=n_total, table=table, overall_rse=median_rse, rating=rating, bullets=bullets)

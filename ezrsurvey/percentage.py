@@ -230,10 +230,10 @@ def calc_percentage(  # lint-style: ignore FN001,FN003
         know"]``), so the kept answers re-base to about 100%. Matching is
         case-insensitive (see `drop_items()`). Defaults to the ``drop_answers``
         option (None = drop nothing).
-    weights : bool, dict or list, optional
+    weights : bool, str, dict or list, optional
         Survey weighting for this call: None (default) uses the session scheme
         from `set_weights()` if one is set; False forces unweighted; or pass an
-        ad-hoc scheme (any form `set_weights()` accepts). When weighting is
+        ad-hoc scheme or the name of a weight column (any form `set_weights()` accepts). When weighting is
         active a ``wpct`` column (weighted percentage) is added beside ``n`` and
         ``pct``.
 
@@ -454,10 +454,10 @@ def calc_summary(data=None, column=None, by=None, na_rm=True, weights=None):  # 
         Grouping column(s); see `calc_percentage()`.
     na_rm : bool
         Drop missing values before summarising. Default True.
-    weights : bool, dict or list, optional
+    weights : bool, str, dict or list, optional
         Survey weighting: None (default) uses the session scheme from
         `set_weights()` if set; False forces unweighted; or pass an ad-hoc
-        scheme. When weighting is active the ``mean``, ``median`` and ``sd``
+        scheme or the name of a weight column. When weighting is active the ``mean``, ``median`` and ``sd``
         become their weighted versions (``n`` stays the unweighted base).
 
     Returns

@@ -58,10 +58,10 @@ def calc_nps(data=None, value=None, by=None, weights=None):  # lint-style: ignor
         The 0-10 recommendation column.
     by : str or list of str, optional
         Grouping column(s); see `calc_percentage()`.
-    weights : bool, dict or list, optional
+    weights : bool, str, dict or list, optional
         Survey weighting: None (default) uses the session scheme from
         `set_weights()` if set; False forces unweighted; or pass an ad-hoc
-        scheme. When weighting is active ``nps`` is the weighted score (``n``
+        scheme or the name of a weight column. When weighting is active ``nps`` is the weighted score (``n``
         stays the unweighted base).
 
     Returns

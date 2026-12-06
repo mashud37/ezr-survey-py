@@ -1,0 +1,3 @@
+"variable","type","unit","n","n_eff","estimate","se","rse","moe","precision"
+"demo_gender","prop","ppt","951","814.72","56.35","1.74","3.08","3.41","high precision"
+"nps_value","mean","points","1000","857.27","7.53","0.06","0.82","0.12","high precision"

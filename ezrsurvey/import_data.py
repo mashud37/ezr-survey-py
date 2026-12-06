@@ -141,6 +141,156 @@ def looks_like_question_row(frame):
     return sum(wordy) / len(wordy) >= 0.5
 
 
+def read_labelled(path, factors=None, numbers=None):  # lint-style: ignore FN001
+    """Read an SPSS or Stata file with its labels.
+
+    Reads one SPSS (``.sav``) or Stata (``.dta``) file, the formats in which
+    public surveys such as the European Social Survey are published, and turns
+    its value labels into columns the other helpers can use.
+
+    Each labelled column follows one rule:
+
+    * Codes the file declares as missing (SPSS user-missing values, Stata's
+      ``.a`` to ``.z``) become missing, and their labels are dropped.
+    * A column in which every answer has a worded label becomes a categorical
+      with its levels in code order, so "Agree strongly" to "Disagree strongly"
+      stay in questionnaire order. A label that only repeats its number, as the
+      European Social Survey gives the middle points of its 0 to 10 scales,
+      does not count.
+    * Any other column keeps its values. This keeps a 0 to 10 scale labelled
+      only at its ends numeric, so `calc_summary()` can average it.
+
+    Codes a file does not declare as missing stay as numbers in a numeric
+    column, as do worded codes inside one, such as 96 for "Still at college or
+    university" in the age education ended; recode them before averaging. Needs
+    the pyreadstat package (``pip install ezrsurvey[labelled]``).
+
+    Port note: pandas columns carry no attributes, so the question wording R
+    keeps in each column's ``label`` attribute is in ``frame.attrs["labels"]``,
+    a dict from column name to wording.
+
+    Parameters
+    ----------
+    path : str
+        Path to a ``.sav`` or ``.dta`` file.
+    factors : str, list or selector, optional
+        Columns to read as factors whatever the rule says, with every label as
+        a level, numbers-only labels included.
+    numbers : str, list or selector, optional
+        Columns to keep as their numeric codes whatever the rule says.
+
+    Returns
+    -------
+    pandas.DataFrame
+        One column per variable, with the question wording in
+        ``frame.attrs["labels"]``.
+
+    See Also
+    --------
+    set_weights
+
+    Examples
+    --------
+    >>> import tempfile
+    >>> import pyreadstat
+    >>> path = os.path.join(tempfile.mkdtemp(), "survey.sav")
+    >>> pyreadstat.write_sav(
+    ...     pd.DataFrame({"gender": [1.0, 2.0, 9.0], "life": [0.0, 7.0, 10.0]}), path,
+    ...     variable_value_labels={
+    ...         "gender": {1.0: "Male", 2.0: "Female", 9.0: "No answer"},
+    ...         "life": {0.0: "Extremely dissatisfied", 10.0: "Extremely satisfied"}},
+    ...     missing_ranges={"gender": [9.0]})
+    >>> read_labelled(path)
+    >>> read_labelled(path, numbers="gender")
+    """
+    try:
+        import pyreadstat
+    except ImportError:
+        raise ImportError(
+            "read_labelled() needs the 'pyreadstat' package. Install it with pip install ezrsurvey[labelled]."
+        ) from None
+    if not os.path.exists(path):
+        raise FileNotFoundError(f"File does not exist: {path}")
+    extension = os.path.splitext(path)[1].lower().lstrip(".")
+    readers = {
+        "sav": lambda file: pyreadstat.read_sav(file, user_missing=True),
+        "dta": pyreadstat.read_dta,
+    }
+    if extension not in readers:
+        raise ValueError(
+            f"read_labelled() reads SPSS (.sav) and Stata (.dta) files, not '{os.path.basename(path)}'."
+        )
+    data, meta = readers[extension](path)
+    factor_columns = select_columns(data, factors) if factors is not None else []
+    number_columns = select_columns(data, numbers) if numbers is not None else []
+    both = [column for column in factor_columns if column in number_columns]
+    if both:
+        raise ValueError(f"These columns are named in both `factors` and `numbers`: {', '.join(both)}.")
+    columns = {}
+    for column in data.columns:
+        read_as = "rule"
+        if column in factor_columns:
+            read_as = "factor"
+        if column in number_columns:
+            read_as = "number"
+        column_meta = {
+            "labels": meta.variable_value_labels.get(column),
+            "missing_ranges": meta.missing_ranges.get(column, []),
+        }
+        columns[column] = label_column(data[column], column_meta, read_as)
+    out = pd.DataFrame(columns, index=data.index)
+    out.attrs["labels"] = {
+        column: wording for column, wording in meta.column_names_to_labels.items() if wording
+    }
+    return out
+
+
+def code_text(code):
+    """A code as R prints it: 1.0 becomes "1"."""
+    if isinstance(code, float) and code.is_integer():
+        return str(int(code))
+    return str(code)
+
+
+def is_declared_missing(code, column_meta, numeric):
+    if numeric and isinstance(code, str):
+        return True
+    return any(
+        not isinstance(code, str) and limits["lo"] <= code <= limits["hi"]
+        for limits in column_meta["missing_ranges"]
+    )
+
+
+def label_column(x, column_meta, read_as="rule"):
+    """Declared missing codes become missing; a column whose every answer has a
+    worded label becomes a categorical in code order; any other column keeps its
+    values. `read_as` overrules the rule: "factor" makes every code a level,
+    labelled or not, and "number" keeps the codes.
+    """
+    labels = column_meta["labels"]
+    numeric = not pd.api.types.is_string_dtype(x)
+    values = pd.to_numeric(x, errors="coerce") if numeric else x.astype(object)
+    for limits in column_meta["missing_ranges"]:
+        values = values.mask((values >= limits["lo"]) & (values <= limits["hi"]))
+    if labels is None and read_as != "factor":
+        return values
+    answer_labels = {
+        code: text for code, text in (labels or {}).items() if not is_declared_missing(code, column_meta, numeric)
+    }
+    answer_labels = dict(sorted(answer_labels.items()))
+    worded = {code: text for code, text in answer_labels.items() if text != code_text(code)}
+    answers = [value for value in values.dropna().unique()]
+    as_factor = read_as == "factor" or (read_as == "rule" and all(answer in worded for answer in answers))
+    if not as_factor:
+        return values
+    level_labels = answer_labels if read_as == "factor" else worded
+    levels = sorted(set(level_labels) | set(answers))
+    level_text = [level_labels.get(level, code_text(level)) for level in levels]
+    text_of = dict(zip(levels, level_text))
+    texts = [np.nan if is_missing(value) else text_of[value] for value in values]
+    return pd.Series(pd.Categorical(texts, categories=list(dict.fromkeys(level_text))), index=x.index)
+
+
 def select_prefix(data=None, prefix=None, keep=None):
     """Select identifier and prefixed columns.
 

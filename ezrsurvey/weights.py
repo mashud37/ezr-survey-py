@@ -59,6 +59,8 @@ def parse_weight_spec(*specs, **named):
     """
     if not specs and not named:
         raise ValueError("Provide at least one weighting variable.")
+    if len(specs) == 1 and not named and isinstance(specs[0], str):
+        return specs[0]
     if len(specs) == 1 and not named and isinstance(specs[0], (list, tuple)):
         specs = tuple(specs[0])
     out = {}
@@ -94,6 +96,8 @@ def compute_weights(data, spec, max_iter=RAKE_MAX_ITER, tol=RAKE_TOLERANCE):
     """Per-row weights for `data` under a parsed scheme, reusing the cached vector when possible."""
     if len(spec) == 0:
         return np.ones(len(data))
+    if isinstance(spec, str):
+        return column_weights(data, spec)
     key = weight_cache_key(data, spec, max_iter, tol)
     if key in WEIGHT_CACHE:
         return WEIGHT_CACHE[key].copy()
@@ -102,6 +106,24 @@ def compute_weights(data, spec, max_iter=RAKE_MAX_ITER, tol=RAKE_TOLERANCE):
         clear_weights_cache()
     WEIGHT_CACHE[key] = weights
     return weights.copy()
+
+
+def column_weights(data, column):
+    """A weight column the survey ships, checked and scaled to mean 1."""
+    if column not in data.columns:
+        raise ValueError(f"Weight column '{column}' is not a column in the data.")
+    if not pd.api.types.is_numeric_dtype(data[column]) or pd.api.types.is_bool_dtype(data[column]):
+        raise ValueError(f"Weight column '{column}' must be numeric.")
+    weights = data[column].to_numpy(dtype=float, na_value=np.nan)
+    missing = int(np.isnan(weights).sum())
+    if missing:
+        raise ValueError(f"Weight column '{column}' has {missing} missing value(s); every row needs a weight.")
+    negative = int((weights < 0).sum())
+    if negative:
+        raise ValueError(f"Weight column '{column}' has {negative} negative value(s).")
+    if weights.sum() == 0:
+        raise ValueError(f"Weight column '{column}' is zero in every row.")
+    return weights / weights.mean()
 
 
 def rake_weights(data, spec, max_iter, tol):
@@ -176,8 +198,10 @@ def resolve_weights(data, weights=None):
 def set_weights(*specs, **named):  # lint-style: ignore FN001
     """Set a survey weighting scheme for the session.
 
-    Defines target shares for one or more categorical variables (e.g. a known
-    population split by gender or region). Once set, the summary helpers
+    Defines how respondents are weighted: either target shares for one or more
+    categorical variables (a known population split by gender or region), or the
+    name of a weight column the survey ships, such as the European Social
+    Survey's ``anweight``. Once set, the summary helpers
     (`calc_percentage()`, `calc_nps()`, `calc_summary()`, `crosstab()`) weight
     their results automatically, so the weighted margins match your targets.
     Pass ``weights=False`` to any of them to opt out for a single call.
@@ -193,10 +217,20 @@ def set_weights(*specs, **named):  # lint-style: ignore FN001
     dataset is set, this reports the Kish design effect and the effective sample
     size so you can see the precision cost.
 
+    A weight column is used as shipped, scaled to mean 1, and the design effect
+    is reported as for raked weights. Setting a column replaces any raking scheme
+    in the session, and the other way round. Raking on top of a weight column,
+    and standard errors that allow for strata or clusters, are not provided; use
+    the survey package for a full design-based analysis.
+
     Parameters
     ----------
-    *specs : dict
-        One scheme per variable carrying a ``variable`` entry and a share per
+    *specs : dict or str
+        One scheme per variable, or one weight column. A single string names a
+        numeric column of weights, ``set_weights("anweight")``; the column is
+        scaled to mean 1, and a column that is missing, not numeric, negative or
+        zero in every row is an error, as is a row without a weight. Otherwise,
+        one scheme per variable carrying a ``variable`` entry and a share per
         category: ``{"variable": "demo_gender", "Male": 0.49, "Female": 0.50,
         "Non-binary": 0.01}``. A list of such dicts, or a dict of target dicts
         keyed by variable, also works. Shares need not sum to 1; they are
@@ -207,8 +241,9 @@ def set_weights(*specs, **named):  # lint-style: ignore FN001
 
     Returns
     -------
-    dict
-        The parsed scheme: normalised targets keyed by variable.
+    dict or str
+        The parsed scheme: normalised targets keyed by variable, or the weight
+        column's name.
 
     See Also
     --------
@@ -220,6 +255,13 @@ def set_weights(*specs, **named):  # lint-style: ignore FN001
     ...              "Male": 0.49, "Female": 0.50, "Non-binary": 0.01})
     >>> calc_percentage(podracing_survey, "satis_return")
     >>> clear_weights()
+
+    A weight column that comes with the data:
+
+    >>> import numpy as np
+    >>> survey = podracing_survey.assign(
+    ...     survey_weight=np.where(podracing_survey["demo_gender"] == "Female", 1.2, 0.9))
+    >>> calc_percentage(survey, "satis_return", weights="survey_weight")
     """
     spec = parse_weight_spec(*specs, **named)
     ACTIVE["weight_spec"] = spec
@@ -230,13 +272,18 @@ def set_weights(*specs, **named):  # lint-style: ignore FN001
             ACTIVE["weight_spec"] = None
             raise
         diagnostics = weight_diagnostics(weights)
+        if isinstance(spec, str):
+            weighted_on = f"column {spec}"
+        else:
+            weighted_on = f"{len(spec)} variable(s): {', '.join(spec)}"
         message(
-            f"Weighting on {len(spec)} variable(s): {', '.join(spec)}. "
+            f"Weighting on {weighted_on}. "
             f"Design effect {diagnostics['deff']:.2f}, effective n = "
             f"{round(diagnostics['n_eff'])} of {len(weights)}."
         )
     else:
-        message(f"Weighting scheme stored for: {', '.join(spec)}. It applies once a dataset is in play.")
+        columns = [spec] if isinstance(spec, str) else list(spec)
+        message(f"Weighting scheme stored for: {', '.join(columns)}. It applies once a dataset is in play.")
     return spec
 
 
@@ -250,9 +297,9 @@ def get_weights():
 
     Returns
     -------
-    dict
+    dict or str
         `get_weights()` returns the scheme (normalised targets keyed by
-        variable); `has_weights()` returns a bool; `clear_weights()` returns
+        variable, or the name of the weight column); `has_weights()` returns a bool; `clear_weights()` returns
         True.
 
     See Also
@@ -346,14 +393,15 @@ def weight_vector(data=None, weights=None):
     column, or feed them to another tool. Each respondent's weight is
     ``target_share / sample_share`` for their category (raked across variables
     when there are several), normalised so the weighted base equals the
-    unweighted one.
+    unweighted one. For a weight column it is that column scaled to mean 1.
 
     Parameters
     ----------
     data : pandas.DataFrame, optional
         A data frame. If omitted, the session default is used.
-    weights : dict or list, optional
-        A weighting scheme (any form `set_weights()` accepts). If None
+    weights : str, dict or list, optional
+        A weighting scheme or a weight column's name (any form
+        `set_weights()` accepts). If None
         (default), the session scheme is used.
 
     Returns

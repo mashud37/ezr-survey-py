@@ -47,6 +47,7 @@ quartodoc:
       contents:
         - parse_filename
         - read_folder
+        - read_labelled
         - select_prefix
         - select_suffix
     - title: "Select columns"

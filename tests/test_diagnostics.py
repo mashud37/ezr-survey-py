@@ -92,3 +92,36 @@ def test_calc_summary_with_both_infinities_gives_nan_as_r_does():
     assert math.isnan(out["mean"].iloc[0])
     assert out["median"].tolist() == [1000.0]
     assert math.isnan(out["sd"].iloc[0])
+
+
+def test_diagnose_reports_n_eff_equal_to_n_without_weights():
+    out = ez.diagnose(ez.podracing_survey, "demo_gender", "nps_value", weights=False)
+    assert list(out["n_eff"]) == list(out["n"])
+
+
+def test_a_weighted_proportions_error_uses_the_effective_sample_size():
+    five = pd.DataFrame({"answer": ["No", "Yes", "Yes", "Yes", "Yes"], "weight": [1, 1, 2, 2, 4]})
+    out = ez.diagnose(five, "answer", weights="weight", digits=6)
+    n_eff = 10**2 / 26
+    assert out["n"][0] == 5
+    assert out["n_eff"][0] == round(n_eff, 6)
+    assert out["estimate"][0] == 90
+    assert out["se"][0] == pytest.approx(round(100 * math.sqrt(0.9 * 0.1 / n_eff), 6))
+
+
+def test_a_weighted_means_error_uses_the_effective_sample_size():
+    five = pd.DataFrame({"rating": [1, 2, 3, 4, 5], "weight": [1, 1, 2, 2, 4]})
+    out = ez.diagnose(five, "rating", weights="weight", digits=6)
+    weights = five["weight"] / five["weight"].mean()
+    centre = (weights * five["rating"]).sum() / weights.sum()
+    spread = math.sqrt((weights * (five["rating"] - centre) ** 2).sum() / (weights.sum() - 1))
+    assert out["estimate"][0] == pytest.approx(round(centre, 6))
+    assert out["se"][0] == pytest.approx(round(spread / math.sqrt(10**2 / 26), 6))
+
+
+def test_precision_summary_says_when_margins_are_weighted():
+    summary = ez.precision_summary(
+        ez.podracing_survey, "demo_gender", "satis_return",
+        weights={"variable": "demo_gender", "Male": 0.49, "Female": 0.50, "Non-binary": 0.01},
+    )
+    assert any("design effect" in bullet for bullet in summary["bullets"])

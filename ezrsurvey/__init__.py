@@ -39,7 +39,7 @@ from .diagnostics import (
 from .export import export_xlsx, save_data, save_output, save_plot
 from .export_summary import export_summary_xlsx
 from .generation import generation_scheme, recode_generation
-from .import_data import parse_filename, read_folder, select_prefix, select_suffix
+from .import_data import parse_filename, read_folder, read_labelled, select_prefix, select_suffix
 from .model import calc_importance, calc_nps, ipm_model
 from .orders import (
     apply_order,
@@ -123,7 +123,7 @@ from .weights import (
     weight_vector,
 )
 
-__version__ = "0.7.1"
+__version__ = "0.8.0"
 
 __all__ = [
     "add_currency",
@@ -206,6 +206,7 @@ __all__ = [
     "podracing_survey",
     "precision_summary",
     "read_folder",
+    "read_labelled",
     "recode_age",
     "recode_generation",
     "recode_likert",

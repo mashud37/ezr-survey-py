@@ -1,0 +1,12 @@
+{
+  "messages": ["Weighting on column survey_weight. Design effect 1.17, effective n = 857 of 1000."],
+  "warnings": [],
+  "kind": "vector",
+  "columns": {
+    "value": {
+      "type": "character"
+    }
+  },
+  "names": ["value"],
+  "attrs": []
+}

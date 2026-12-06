@@ -601,10 +601,10 @@ def crosstab_banner(  # lint-style: ignore FN001,FN003
         Default True.
     drop : str or list of str, optional
         Answer values to remove before tabulating (see `drop_items()`).
-    weights : bool, dict or list, optional
+    weights : bool, str, dict or list, optional
         Survey weighting: None (default) uses the session scheme from
         `set_weights()` if set; False forces unweighted; or pass an ad-hoc
-        scheme.
+        scheme or the name of a weight column.
     max_levels : int
         When `rows` / `cols` are omitted, the largest number of distinct answers
         a categorical variable may have to be used automatically (default 20).

@@ -73,6 +73,7 @@ rather than the pandas or numpy equivalent where the two disagree:
 |---|---|---|---|
 | `convert_currency()`, `add_currency()` | `from` | `from_` | `from` is a Python keyword |
 | `add_currency()` | bare name is a column, quoted string a constant | a string naming a column of `data` is a column, any other string a constant | Python strings cannot tell the two apart |
+| `read_labelled()` | question wording in each column's `label` attribute; reads through haven | in `frame.attrs["labels"]`; reads through pyreadstat (extra `labelled`) | pandas columns carry no attributes |
 | `sample_comments_diverse()` | `lambda` | `lambda_` | `lambda` is a Python keyword |
 | `export_xlsx()` | tables named or not, in argument order | unnamed tables first, then named ones | Python puts keyword arguments after positional ones |
 | `read_folder()` | `locale = readr::locale(...)` | `encoding=` | pandas takes the encoding directly |

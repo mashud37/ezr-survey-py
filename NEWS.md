@@ -1,3 +1,18 @@
+# ezrsurvey for Python 0.8.0 (unreleased)
+
+Matches the R package `ezrsurvey` 0.8.0.
+
+* `set_weights("anweight")` and `weights="anweight"` use a weight column that comes with the
+  data, such as the European Social Survey's analysis weight, in place of a raking scheme. The
+  column is scaled to mean 1 and `set_weights()` reports its design effect, as for raked weights.
+* `diagnose()` and `precision_summary()` allow for weights: estimates are weighted and errors use
+  the effective sample size. Both gain `weights`, and `diagnose()` gains an `n_eff` column.
+* `read_labelled()` reads one `.sav` or `.dta` file through pyreadstat (the new `labelled`
+  extra). Declared missing codes become missing, fully labelled columns become categoricals in
+  code order, scales labelled only at their ends stay numeric, and the question wording is in
+  `frame.attrs["labels"]`, because pandas columns carry no attributes. `factors` and `numbers`
+  overrule the rule for the columns you name.
+
 # ezrsurvey for Python 0.7.1 (unreleased)
 
 Matches the R package `ezrsurvey` 0.7.1.

@@ -18,6 +18,9 @@
     "n": {
       "type": "integer"
     },
+    "n_eff": {
+      "type": "numeric"
+    },
     "estimate": {
       "type": "numeric"
     },
@@ -34,6 +37,6 @@
       "type": "character"
     }
   },
-  "names": ["region", "variable", "type", "unit", "n", "estimate", "se", "rse", "moe", "precision"],
+  "names": ["region", "variable", "type", "unit", "n", "n_eff", "estimate", "se", "rse", "moe", "precision"],
   "attrs": {}
 }

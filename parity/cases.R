@@ -14,6 +14,10 @@ agree_factors <- data.frame(
   group = factor(c("Old", "Young", "Old", "Young"), levels = c("Young", "Old"))
 )
 
+# A weight column of 1, 2 and 3 in turn, as a survey might ship one.
+podracing_column <- podracing_survey
+podracing_column$survey_weight <- seq_len(nrow(podracing_survey)) %% 3 + 1
+
 cases <- list(
   # ---- Coerce and recode ----
   ensure_numeric_messy = quote(ensure_numeric(c("25 years", "31", "forty"), name = "age")),
@@ -161,6 +165,14 @@ cases <- list(
     use_dataset(podracing_survey)
     set_weights(c(variable = "demo_gender", Male = 0.5, Female = 0.5))
   }),
+  weight_vector_column = quote(weight_vector(podracing_column, "survey_weight")),
+  weight_vector_column_absent = quote(weight_vector(podracing_column, "absent")),
+  set_weights_column_message = quote({
+    use_dataset(podracing_column)
+    set_weights("survey_weight")
+  }),
+  calc_percentage_weight_column = quote(calc_percentage(podracing_column, satis_return,
+                                                        weights = "survey_weight")),
 
   # ---- Crosstab and compare ----
   crosstab_counts = quote(crosstab(podracing_survey, demo_gender, region)),
@@ -194,6 +206,11 @@ cases <- list(
   diagnose_mixed = quote(diagnose(podracing_survey, demo_gender, nps_value, starts_with("ratings_"))),
   diagnose_by = quote(diagnose(podracing_survey, nps_value, demo_gender, by = region)),
   precision_summary_podracing = quote(precision_summary(podracing_survey)),
+  diagnose_weighted = quote(diagnose(podracing_column, demo_gender, nps_value, weights = "survey_weight")),
+  diagnose_weighted_by = quote(diagnose(podracing_column, nps_value, demo_gender, by = region,
+                                        weights = "survey_weight")),
+  precision_summary_weighted = quote(precision_summary(podracing_column, demo_gender, nps_value,
+                                                       satis_return, weights = "survey_weight")),
 
   # ---- NPS ----
   calc_nps_basic = quote(calc_nps(podracing_survey, nps_value)),

@@ -214,10 +214,10 @@ def crosstab(  # lint-style: ignore FN001,FN003
         Answer values to remove from both `x` and `y` before tabulating (e.g.
         ``["Other"]``), matched case-insensitively. Defaults to the
         ``drop_answers`` option. See `drop_items()`.
-    weights : bool, dict or list, optional
+    weights : bool, str, dict or list, optional
         Survey weighting: None (default) uses the session scheme from
         `set_weights()` if set; False forces unweighted; or pass an ad-hoc
-        scheme. When weighting is active the cells are weighted: weighted
+        scheme or the name of a weight column. When weighting is active the cells are weighted: weighted
         counts, weighted percentages, or (for a numeric `value`) the weighted
         mean.
 

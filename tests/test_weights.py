@@ -129,3 +129,56 @@ def test_clear_weights_cache_empties_the_cache():
     assert len(weighting.WEIGHT_CACHE) > 0
     ez.clear_weights_cache()
     assert len(weighting.WEIGHT_CACHE) == 0
+
+
+def test_a_weight_column_holding_the_raked_weights_gives_the_raked_tables():
+    raked = ez.weight_vector(ez.podracing_survey, GENDER)
+    survey = ez.podracing_survey.assign(survey_weight=raked * 1000)
+    pd.testing.assert_frame_equal(
+        ez.calc_percentage(survey, "satis_return", weights="survey_weight"),
+        ez.calc_percentage(survey, "satis_return", weights=GENDER),
+    )
+    pd.testing.assert_frame_equal(
+        ez.crosstab(survey, "satis_return", "region", cell="col_pct", weights="survey_weight"),
+        ez.crosstab(survey, "satis_return", "region", cell="col_pct", weights=GENDER),
+    )
+    pd.testing.assert_series_equal(ez.weight_vector(survey, "survey_weight"), raked)
+
+
+def test_a_weight_column_set_for_the_session_reports_its_design_effect(capsys):
+    survey = ez.podracing_survey.assign(survey_weight=ez.weight_vector(ez.podracing_survey, GENDER))
+    ez.use_dataset(survey)
+    ez.set_weights("survey_weight")
+    assert "Weighting on column survey_weight. Design effect" in capsys.readouterr().err
+    assert ez.get_weights() == "survey_weight"
+    assert "wpct" in ez.calc_percentage(column="satis_return").columns
+
+
+def test_one_weighted_percentage_worked_by_hand():
+    five = pd.DataFrame({"answer": ["No", "Yes", "Yes", "Yes", "Yes"], "weight": [1, 1, 2, 2, 4]})
+    out = ez.calc_percentage(five, "answer", weights="weight")
+    yes = out[out["answer"] == "Yes"].iloc[0]
+    assert yes["pct"] == 80
+    assert yes["wpct"] == 90
+
+
+@pytest.mark.parametrize(
+    "column, wording",
+    [
+        ("absent", "'absent' is not a column"),
+        ("text", "must be numeric"),
+        ("gap", "1 missing value"),
+        ("below", "1 negative value"),
+        ("none", "zero in every row"),
+    ],
+)
+def test_a_weight_column_with_a_problem_says_what_is_wrong(column, wording):
+    survey = pd.DataFrame({
+        "answer": ["a", "b", "c"],
+        "text": ["1", "2", "3"],
+        "gap": [1, None, 2],
+        "below": [1, -1, 2],
+        "none": [0, 0, 0],
+    })
+    with pytest.raises(ValueError, match=wording):
+        ez.weight_vector(survey, column)

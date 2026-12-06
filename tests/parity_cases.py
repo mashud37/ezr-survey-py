@@ -2,6 +2,7 @@
 
 import math
 
+import numpy as np
 import pandas as pd
 
 import ezrsurvey as ez
@@ -366,6 +367,29 @@ def set_weights_message():
     return ez.set_weights(GENDER_TARGET)
 
 
+def podracing_column():
+    survey = podracing_survey.copy()
+    survey["survey_weight"] = np.arange(1, len(survey) + 1) % 3 + 1
+    return survey
+
+
+def weight_vector_column():
+    return ez.weight_vector(podracing_column(), "survey_weight")
+
+
+def weight_vector_column_absent():
+    return ez.weight_vector(podracing_column(), "absent")
+
+
+def set_weights_column_message():
+    ez.use_dataset(podracing_column())
+    return ez.set_weights("survey_weight")
+
+
+def calc_percentage_weight_column():
+    return ez.calc_percentage(podracing_column(), "satis_return", weights="survey_weight")
+
+
 def set_weights_missing_category():
     ez.use_dataset(podracing_survey)
     return ez.set_weights({"variable": "demo_gender", "Male": 0.5, "Female": 0.5})
@@ -457,6 +481,18 @@ def diagnose_by():
 
 def precision_summary_podracing():
     return ez.precision_summary(podracing_survey)
+
+
+def diagnose_weighted():
+    return ez.diagnose(podracing_column(), "demo_gender", "nps_value", weights="survey_weight")
+
+
+def diagnose_weighted_by():
+    return ez.diagnose(podracing_column(), "nps_value", "demo_gender", by="region", weights="survey_weight")
+
+
+def precision_summary_weighted():
+    return ez.precision_summary(podracing_column(), "demo_gender", "nps_value", "satis_return", weights="survey_weight")
 
 
 # ---- NPS ----

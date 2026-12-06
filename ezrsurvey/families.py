@@ -4,7 +4,7 @@ FAMILIES = {
     "import": {
         "title": "Import data",
         "desc": "Load and shape raw survey exports.",
-        "names": ["parse_filename", "read_folder", "select_prefix", "select_suffix"],
+        "names": ["parse_filename", "read_folder", "read_labelled", "select_prefix", "select_suffix"],
     },
     "select": {
         "title": "Select columns",
