@@ -151,7 +151,8 @@ def any_of(names):
 
     Examples
     --------
-    >>> calc_percentage_batch(podracing_survey, any_of(["demo_gender", "not_a_column"]))
+    >>> calc_percentage_batch(podracing_survey,
+    ...                       any_of(["demo_gender", "not_a_column"]))
     """
     return {"selector": "any_of", "names": as_list(names)}
 

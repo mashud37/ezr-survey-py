@@ -252,15 +252,17 @@ def set_weights(*specs, **named):  # lint-style: ignore FN001
     Examples
     --------
     >>> set_weights({"variable": "demo_gender",
-    ...              "Male": 0.49, "Female": 0.50, "Non-binary": 0.01})
+    ...              "Male": 0.49,
+    ...              "Female": 0.50,
+    ...              "Non-binary": 0.01})
     >>> calc_percentage(podracing_survey, "satis_return")
     >>> clear_weights()
 
     A weight column that comes with the data:
 
     >>> import numpy as np
-    >>> survey = podracing_survey.assign(
-    ...     survey_weight=np.where(podracing_survey["demo_gender"] == "Female", 1.2, 0.9))
+    >>> is_female = podracing_survey["demo_gender"] == "Female"
+    >>> survey = podracing_survey.assign(survey_weight=np.where(is_female, 1.2, 0.9))
     >>> calc_percentage(survey, "satis_return", weights="survey_weight")
     """
     spec = parse_weight_spec(*specs, **named)
@@ -416,11 +418,14 @@ def weight_vector(data=None, weights=None):
     Examples
     --------
     >>> target = {"variable": "demo_gender",
-    ...           "Male": 0.49, "Female": 0.50, "Non-binary": 0.01}
+    ...           "Male": 0.49,
+    ...           "Female": 0.50,
+    ...           "Non-binary": 0.01}
     >>> w = weight_vector(podracing_survey, target)
-    >>> (podracing_survey.assign(weight=w)
-    ...     .groupby("demo_gender")["weight"]
-    ...     .agg(unweighted_pct="size", weighted_pct="sum") / len(podracing_survey) * 100)
+    >>> weighted = (podracing_survey.assign(weight=w)
+    ...             .groupby("demo_gender")["weight"]
+    ...             .agg(unweighted_pct="size", weighted_pct="sum"))
+    >>> weighted / len(podracing_survey) * 100
     """
     data = resolve_data(data)
     if weights is None:

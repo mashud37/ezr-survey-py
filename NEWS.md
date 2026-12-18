@@ -21,6 +21,7 @@ Matches the R package `ezrsurvey` 0.8.0.
   count, so answers that tie after rounding follow their real order.
 * Printing a banner table wider than the console no longer raises `ValueError` on pandas 2:
   `attrs["banner_spanners"]` is now a dict of lists, not a DataFrame.
+
 # ezrsurvey for Python 0.7.1 (unreleased)
 
 Matches the R package `ezrsurvey` 0.7.1.

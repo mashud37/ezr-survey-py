@@ -96,7 +96,8 @@ def drop_items(x, items, trim=True):
 
     Examples
     --------
-    >>> drop_items(["Yes", "No", "Other", "Don't know"], items=["Other", "Don't know"])
+    >>> answers = ["Yes", "No", "Other", "Don't know"]
+    >>> drop_items(answers, items=["Other", "Don't know"])
     """
     values = as_character(x)
     if items is None or len(items) == 0:
@@ -162,8 +163,16 @@ def bin_numeric(x, breaks, labels, right=False, quiet=False):  # lint-style: ign
     Examples
     --------
     >>> import math
-    >>> bin_numeric([15, 19, 27, 41], breaks=[0, 18, 25, 35, math.inf],
-    ...             labels=["<18", "18-24", "25-34", "35+"])
+    >>> bin_numeric([15, 19, 27, 41],
+    ...             breaks=[0,
+    ...                     18,
+    ...                     25,
+    ...                     35,
+    ...                     math.inf],
+    ...             labels=["<18",
+    ...                     "18-24",
+    ...                     "25-34",
+    ...                     "35+"])
     """
     if len(labels) != len(breaks) - 1:
         raise ValueError("`labels` must have length `len(breaks) - 1`.")
@@ -284,8 +293,13 @@ def recode_likert(x, levels=None, synonyms=None):  # lint-style: ignore FN001
     >>> recode_likert("4 - Good")
     >>> recode_likert(["\\U0001F642 Very good", "\\U0001F610 Good"])
     >>> recode_likert(["Dissatisfied", "Satisfied"],
-    ...               synonyms={"Bad": "Dissatisfied", "Good": "Satisfied"},
-    ...               levels=["Very bad", "Bad", "Ok", "Good", "Very good"])
+    ...               synonyms={"Bad": "Dissatisfied",
+    ...                         "Good": "Satisfied"},
+    ...               levels=["Very bad",
+    ...                       "Bad",
+    ...                       "Ok",
+    ...                       "Good",
+    ...                       "Very good"])
     """
     levels = LIKERT_LEVELS if levels is None else list(levels)
     texts = as_character(x)
@@ -434,13 +448,17 @@ def split_multi(data=None, column=None, split="auto", prefix=None):  # lint-styl
 
     Examples
     --------
-    >>> packed = pd.DataFrame({
-    ...     "respondent": [1, 2, 3, 4],
-    ...     "motivations": ["Speed; Drivers", "Speed", "", "Betting; Speed"],
-    ... })
+    >>> motivations = ["Speed; Drivers",
+    ...                "Speed",
+    ...                "",
+    ...                "Betting; Speed"]
+    >>> packed = pd.DataFrame({"respondent": [1, 2, 3, 4],
+    ...                        "motivations": motivations})
     >>> split_multi(packed, "motivations")
-    >>> split_multi(packed, "motivations").pipe(
-    ...     calc_percentage_multi, "motivations_", id="respondent", sort="desc")
+    >>> split_multi(packed, "motivations").pipe(calc_percentage_multi,
+    ...                                         "motivations_",
+    ...                                         id="respondent",
+    ...                                         sort="desc")
     """
     resolved = resolve_data_columns(data, [column])
     out = resolved["data"].copy()

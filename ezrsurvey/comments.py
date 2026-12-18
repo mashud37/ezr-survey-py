@@ -146,8 +146,12 @@ def sample_comments(  # lint-style: ignore FN001
     Examples
     --------
     >>> sample_comments(podracing_survey, "nps_com", "show_com", n=3)
-    >>> grouped = podracing_survey.assign(group=nps_group(podracing_survey["nps_value"], labels=True))
-    >>> sample_comments(grouped.dropna(subset=["group"]), "nps_com", n=3, by="group")
+    >>> scores = podracing_survey["nps_value"]
+    >>> grouped = podracing_survey.assign(group=nps_group(scores, labels=True))
+    >>> sample_comments(grouped.dropna(subset=["group"]),
+    ...                 "nps_com",
+    ...                 n=3,
+    ...                 by="group")
     """
     resolved = resolve_data_dots(data, columns)
     data = resolved["data"]
@@ -306,7 +310,11 @@ def sample_comments_diverse(  # lint-style: ignore FN001
 
     Examples
     --------
-    >>> sample_comments_diverse(podracing_survey, "nps_com", "show_com", n=5, seed=1)
+    >>> sample_comments_diverse(podracing_survey,
+    ...                         "nps_com",
+    ...                         "show_com",
+    ...                         n=5,
+    ...                         seed=1)
     """
     resolved = resolve_data_dots(data, columns)
     data = resolved["data"]

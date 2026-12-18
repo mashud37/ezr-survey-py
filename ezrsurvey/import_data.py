@@ -194,12 +194,17 @@ def read_labelled(path, factors=None, numbers=None):  # lint-style: ignore FN001
     >>> import tempfile
     >>> import pyreadstat
     >>> path = os.path.join(tempfile.mkdtemp(), "survey.sav")
-    >>> pyreadstat.write_sav(
-    ...     pd.DataFrame({"gender": [1.0, 2.0, 9.0], "life": [0.0, 7.0, 10.0]}), path,
-    ...     variable_value_labels={
-    ...         "gender": {1.0: "Male", 2.0: "Female", 9.0: "No answer"},
-    ...         "life": {0.0: "Extremely dissatisfied", 10.0: "Extremely satisfied"}},
-    ...     missing_ranges={"gender": [9.0]})
+    >>> answers = pd.DataFrame({"gender": [1.0, 2.0, 9.0],
+    ...                         "life": [0.0, 7.0, 10.0]})
+    >>> labels = {"gender": {1.0: "Male",
+    ...                      2.0: "Female",
+    ...                      9.0: "No answer"},
+    ...           "life": {0.0: "Extremely dissatisfied",
+    ...                    10.0: "Extremely satisfied"}}
+    >>> pyreadstat.write_sav(answers,
+    ...                      path,
+    ...                      variable_value_labels=labels,
+    ...                      missing_ranges={"gender": [9.0]})
     >>> read_labelled(path)
     >>> read_labelled(path, numbers="gender")
     """

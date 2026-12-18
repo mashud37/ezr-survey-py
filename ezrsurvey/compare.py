@@ -58,8 +58,10 @@ def compare_values(current, previous, by="feature", value="performance"):
 
     Examples
     --------
-    >>> a = pd.DataFrame({"feature": ["price", "quality"], "performance": [3.1, 4.2]})
-    >>> b = pd.DataFrame({"feature": ["price", "quality"], "performance": [2.8, 4.4]})
+    >>> a = pd.DataFrame({"feature": ["price", "quality"],
+    ...                   "performance": [3.1, 4.2]})
+    >>> b = pd.DataFrame({"feature": ["price", "quality"],
+    ...                   "performance": [2.8, 4.4]})
     >>> compare_values(current=b, previous=a)
     """
     for table in (current, previous):
@@ -127,8 +129,10 @@ def plot_diff(  # lint-style: ignore FN001,FN003
 
     Examples
     --------
-    >>> a = pd.DataFrame({"feature": ["price", "quality", "service"], "performance": [3.1, 4.2, 3.5]})
-    >>> b = pd.DataFrame({"feature": ["price", "quality", "service"], "performance": [2.8, 4.4, 3.9]})
+    >>> a = pd.DataFrame({"feature": ["price", "quality", "service"],
+    ...                   "performance": [3.1, 4.2, 3.5]})
+    >>> b = pd.DataFrame({"feature": ["price", "quality", "service"],
+    ...                   "performance": [2.8, 4.4, 3.9]})
     >>> compare_values(b, a).pipe(plot_diff)
     """
     frame = data[data[difference].notna()].reset_index(drop=True)

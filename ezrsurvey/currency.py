@@ -162,7 +162,8 @@ def add_currency(data=None, amount=None, from_=None, to="USD", into=None, rates=
 
     Examples
     --------
-    >>> df = pd.DataFrame({"spend": [100, 200, 50], "currency": ["EUR", "GBP", "JPY"]})
+    >>> df = pd.DataFrame({"spend": [100, 200, 50],
+    ...                    "currency": ["EUR", "GBP", "JPY"]})
     >>> add_currency(df, "spend", from_="currency", to="USD")
     >>> add_currency(df, "spend", from_="EUR", to="USD", into="spend_usd")
     """

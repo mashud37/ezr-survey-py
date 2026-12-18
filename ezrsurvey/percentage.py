@@ -61,7 +61,8 @@ def clean_label(x, prefix=None):
     Examples
     --------
     >>> clean_label("Broadcast.quality...audio")
-    >>> clean_label(["ratings_Camera.work", "ratings_Talent...analysis"], prefix="ratings_")
+    >>> clean_label(["ratings_Camera.work", "ratings_Talent...analysis"],
+    ...             prefix="ratings_")
     """
     names = [x] if isinstance(x, str) else list(x)
     out = []
@@ -384,11 +385,16 @@ def calc_percentage_multi(  # lint-style: ignore FN001,FN003
 
     Examples
     --------
-    >>> calc_percentage_multi(podracing_survey, "motivations_", id="respondent_id", sort="desc")
-    >>> packed = pd.DataFrame({
-    ...     "respondent": [1, 2, 3, 4],
-    ...     "motivations": ["Speed; Drivers", "Speed", "", "Betting; Speed"],
-    ... })
+    >>> calc_percentage_multi(podracing_survey,
+    ...                       "motivations_",
+    ...                       id="respondent_id",
+    ...                       sort="desc")
+    >>> motivations = ["Speed; Drivers",
+    ...                "Speed",
+    ...                "",
+    ...                "Betting; Speed"]
+    >>> packed = pd.DataFrame({"respondent": [1, 2, 3, 4],
+    ...                        "motivations": motivations})
     >>> calc_percentage_multi(packed, "motivations", id="respondent", sort="desc")
     """
     resolved = resolve_data_columns(data, [prefix])
@@ -578,7 +584,9 @@ def calc_percentage_batch(  # lint-style: ignore FN001
     --------
     >>> calc_percentage_batch(podracing_survey, "demo_gender", "demo_job")
     >>> calc_percentage_batch(podracing_survey, starts_with("demo_"))
-    >>> calc_percentage_batch(podracing_survey, starts_with("ratings_"), prefix="ratings_")
+    >>> calc_percentage_batch(podracing_survey,
+    ...                       starts_with("ratings_"),
+    ...                       prefix="ratings_")
     """
     resolved = resolve_data_dots(data, columns)
     data = resolved["data"]

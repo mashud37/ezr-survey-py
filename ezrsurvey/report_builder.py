@@ -642,7 +642,8 @@ def report_add_table(doc, data, font_size=TABLE_FONT_SIZE, autofit=True):
 
     Examples
     --------
-    >>> doc = report_add_table(report_new("docx"), calc_percentage(podracing_survey, "demo_gender"))
+    >>> table = calc_percentage(podracing_survey, "demo_gender")
+    >>> doc = report_add_table(report_new("docx"), table)
     """
     check_doc(doc)
     frame = pd.DataFrame(data).reset_index(drop=True)
@@ -820,7 +821,9 @@ def report_title_slide(doc, title, subtitle=None, layout=None, master=None):
 
     Examples
     --------
-    >>> doc = report_title_slide(report_new("pptx"), "Pod-Racing Fan Survey", subtitle="1,000 fans | Fieldwork 2026")
+    >>> doc = report_title_slide(report_new("pptx"),
+    ...                          "Pod-Racing Fan Survey",
+    ...                          subtitle="1,000 fans | Fieldwork 2026")
     """
     check_doc(doc)
     if not is_pptx(doc):

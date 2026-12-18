@@ -649,8 +649,13 @@ def crosstab_banner(  # lint-style: ignore FN001,FN003
     >>> crosstab_banner(podracing_survey,
     ...                 rows=["satis_return", "demo_edu"],
     ...                 cols=["demo_gender", "region"])
-    >>> crosstab_banner(podracing_survey, rows=["nps_value", "demo_age"], cols="demo_gender")
-    >>> crosstab_banner(podracing_survey, rows="satis_return", cols="region", cell="diff")
+    >>> crosstab_banner(podracing_survey,
+    ...                 rows=["nps_value", "demo_age"],
+    ...                 cols="demo_gender")
+    >>> crosstab_banner(podracing_survey,
+    ...                 rows="satis_return",
+    ...                 cols="region",
+    ...                 cell="diff")
     >>> crosstab_banner(podracing_survey)  # doctest: +SKIP
     """
     data = resolve_data(data).reset_index(drop=True)

@@ -346,8 +346,11 @@ def plot_stacked_rating(data, feature=None, level=None, value="pct", palette=Non
 
     Examples
     --------
-    >>> long = calc_percentage_batch(podracing_survey, starts_with("ratings_"), digits=2)
-    >>> long["answer"] = recode_likert(long["answer"]).astype(str) + " - " + long["answer"]
+    >>> long = calc_percentage_batch(podracing_survey,
+    ...                              starts_with("ratings_"),
+    ...                              digits=2)
+    >>> scores = recode_likert(long["answer"]).astype(str)
+    >>> long["answer"] = scores + " - " + long["answer"]
     >>> plot_stacked_rating(long, "variable", "answer")
     """
     if feature is None or level is None:
@@ -452,8 +455,12 @@ def plot_rating_grid(data=None, prefix=None, levels=None, digits=2, **kwargs):  
     Examples
     --------
     >>> plot_rating_grid(podracing_survey, "ratings_")
-    >>> plot_rating_grid(podracing_survey, "partner_likeability_",
-    ...                  levels=["Very unlikeable", "Unlikeable", "Likeable", "Very likeable"])
+    >>> plot_rating_grid(podracing_survey,
+    ...                  "partner_likeability_",
+    ...                  levels=["Very unlikeable",
+    ...                          "Unlikeable",
+    ...                          "Likeable",
+    ...                          "Very likeable"])
     """
     resolved = resolve_data_columns(data, [prefix])
     data = resolved["data"]
@@ -958,7 +965,8 @@ def plot_quotes_tree(data, label="comment", area="length", colour="black"):
 
     Examples
     --------
-    >>> plot_quotes_tree(sample_comments(podracing_survey, "nps_com", "show_com", n=5))
+    >>> quotes = sample_comments(podracing_survey, "nps_com", "show_com", n=5)
+    >>> plot_quotes_tree(quotes)
     """
     for column in (label, area):
         if column not in data.columns:

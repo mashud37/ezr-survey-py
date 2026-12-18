@@ -146,7 +146,9 @@ class scale_fill_brand(scale_discrete):
     --------
     >>> from plotnine import ggplot, aes, geom_col
     >>> df = calc_percentage(podracing_survey, "demo_gender")
-    >>> ggplot(df, aes("demo_gender", "pct", fill="demo_gender")) + geom_col() + scale_fill_brand()
+    >>> (ggplot(df, aes("demo_gender", "pct", fill="demo_gender"))
+    ...  + geom_col()
+    ...  + scale_fill_brand())
     """
 
     _aesthetics = ["fill"]
@@ -204,8 +206,12 @@ def scale_fill_rating(distinct=False, **kwargs):
     Examples
     --------
     >>> from plotnine import ggplot, aes, geom_col
-    >>> df = pd.DataFrame({"feature": ["a", "b"], "pct": [60, 40], "rating": ["4", "2"]})
-    >>> ggplot(df, aes("feature", "pct", fill="rating")) + geom_col() + scale_fill_rating()
+    >>> df = pd.DataFrame({"feature": ["a", "b"],
+    ...                    "pct": [60, 40],
+    ...                    "rating": ["4", "2"]})
+    >>> (ggplot(df, aes("feature", "pct", fill="rating"))
+    ...  + geom_col()
+    ...  + scale_fill_rating())
     """
     return scale_fill_manual(values=pal_rating5 if distinct else pal_rating, **kwargs)
 
@@ -263,7 +269,11 @@ def scale_fill_nps(**kwargs):
     Examples
     --------
     >>> from plotnine import ggplot, aes, geom_col
-    >>> df = pd.DataFrame({"score": ["0", "1", "2"], "pct": [20, 30, 50], "group": ["-1", "0", "1"]})
-    >>> ggplot(df, aes("score", "pct", fill="group")) + geom_col() + scale_fill_nps()
+    >>> df = pd.DataFrame({"score": ["0", "1", "2"],
+    ...                    "pct": [20, 30, 50],
+    ...                    "group": ["-1", "0", "1"]})
+    >>> (ggplot(df, aes("score", "pct", fill="group"))
+    ...  + geom_col()
+    ...  + scale_fill_nps())
     """
     return scale_fill_manual(values=pal_nps, **kwargs)

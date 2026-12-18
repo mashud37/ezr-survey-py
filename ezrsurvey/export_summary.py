@@ -196,7 +196,11 @@ def export_summary_xlsx(  # lint-style: ignore FN001
     --------
     >>> import tempfile, os
     >>> path = os.path.join(tempfile.mkdtemp(), "summary.xlsx")
-    >>> export_summary_xlsx(podracing_survey, "demo_gender", "satis_return", "nps_value", path=path)
+    >>> export_summary_xlsx(podracing_survey,
+    ...                     "demo_gender",
+    ...                     "satis_return",
+    ...                     "nps_value",
+    ...                     path=path)
     """
     if path is None:
         raise ValueError('Name the workbook to write, e.g. path = "summary.xlsx".')

@@ -296,11 +296,9 @@ def export_xlsx(*tables, path, sheet_names=None, **named_tables):  # lint-style:
     --------
     >>> import tempfile, os
     >>> tmp = os.path.join(tempfile.mkdtemp(), "tables.xlsx")
-    >>> export_xlsx(
-    ...     calc_percentage(podracing_survey, "demo_job"),
-    ...     gender=calc_percentage(podracing_survey, "demo_gender"),
-    ...     path=tmp,
-    ... )
+    >>> export_xlsx(calc_percentage(podracing_survey, "demo_job"),
+    ...             gender=calc_percentage(podracing_survey, "demo_gender"),
+    ...             path=tmp)
     >>> os.path.exists(tmp)
     """
     require_xlsxwriter("Exporting XLSX")

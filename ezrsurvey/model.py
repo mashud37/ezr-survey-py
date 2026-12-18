@@ -305,7 +305,10 @@ def calc_importance(data=None, outcome=None, predictors=None, method="rwa", reco
     >>> calc_importance(podracing_survey, "nps_value", starts_with("ratings_"))
     >>> import numpy as np
     >>> np.random.seed(1)
-    >>> calc_importance(podracing_survey, "nps_value", starts_with("ratings_"), method="forest")
+    >>> calc_importance(podracing_survey,
+    ...                 "nps_value",
+    ...                 starts_with("ratings_"),
+    ...                 method="forest")
     """
     resolved = resolve_data_columns(data, [outcome, predictors])
     data = resolved["data"]

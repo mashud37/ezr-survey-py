@@ -49,13 +49,15 @@ def register_order(name, levels, vars=None, prefixes=None, overwrite=True):
 
     Examples
     --------
-    >>> register_order(
-    ...     "education",
-    ...     levels=["Primary or less", "Lower secondary", "Upper secondary",
-    ...             "Short-cycle tertiary", "Bachelor or equivalent",
-    ...             "Master or equivalent", "Doctoral or equivalent"],
-    ...     vars="demo_edu",
-    ... )
+    >>> register_order("education",
+    ...                levels=["Primary or less",
+    ...                        "Lower secondary",
+    ...                        "Upper secondary",
+    ...                        "Short-cycle tertiary",
+    ...                        "Bachelor or equivalent",
+    ...                        "Master or equivalent",
+    ...                        "Doctoral or equivalent"],
+    ...                vars="demo_edu")
     >>> calc_percentage(podracing_survey, "demo_edu")
     >>> remove_order("education")
     """

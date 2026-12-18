@@ -151,7 +151,9 @@ def scale_y_pct(values=None, unit=PCT_UNIT, pad=0, max=None, labels=True, **kwar
     --------
     >>> from plotnine import ggplot, aes, geom_col
     >>> df = calc_percentage(podracing_survey, "demo_gender")
-    >>> ggplot(df, aes("demo_gender", "pct")) + geom_col() + scale_y_pct(df["pct"])
+    >>> (ggplot(df, aes("demo_gender", "pct"))
+    ...  + geom_col()
+    ...  + scale_y_pct(df["pct"]))
     """
     if labels is True:
         label_function = label_pct()

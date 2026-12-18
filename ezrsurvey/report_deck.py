@@ -79,10 +79,10 @@ def report_deck(items, path=None, format="pptx", title=None, template=None, styl
     --------
     >>> import tempfile, os
     >>> path = os.path.join(tempfile.mkdtemp(), "deck.pptx")
-    >>> report_deck({
-    ...     "Gender": plot_bars(calc_percentage(podracing_survey, "demo_gender")),
-    ...     "NPS": calc_nps(podracing_survey, "nps_value"),
-    ... }, path=path)
+    >>> gender = calc_percentage(podracing_survey, "demo_gender")
+    >>> report_deck({"Gender": plot_bars(gender),
+    ...              "NPS": calc_nps(podracing_survey, "nps_value")},
+    ...             path=path)
     """
     if path is None:
         raise ValueError('Name the file to write, e.g. path = "deck.pptx".')
