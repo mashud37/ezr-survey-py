@@ -5,7 +5,7 @@
   "columns": {
     "demo_edu": {
       "type": "factor",
-      "levels": ["Upper secondary", "Bachelor or equivalent", "Master or equivalent", "Short-cycle tertiary", "Lower secondary", "Doctoral or equivalent", "Primary or less"]
+      "levels": ["Upper secondary", "Bachelor or equivalent", "Short-cycle tertiary", "Master or equivalent", "Lower secondary", "Primary or less", "Doctoral or equivalent"]
     },
     "n": {
       "type": "integer"

@@ -112,7 +112,7 @@ def unpack_long(frame, option_column, keep, delimiter):
 
 
 def order_factor(frame, key, sort="none", levels=None):
-    """Order the levels of `key` and the rows to match, by `levels`, by `pct`, or not at all.
+    """Order the levels of `key` and the rows to match, by `levels`, by `n`, or not at all.
 
     Shared by the percentage helpers and the plot wrappers so a chart inherits
     whatever order the table was built with.
@@ -132,7 +132,7 @@ def order_factor(frame, key, sort="none", levels=None):
         return take_rows(ordered, order_rows(ordered, group_columns + [key]))
     if sort == "none":
         return ordered
-    ordering = "pct" if "pct" in ordered.columns else key
+    ordering = "n" if "n" in ordered.columns else key
     ordered = take_rows(ordered, order_rows(ordered, [ordering], decreasing=(sort == "desc")))
     ordered[key] = factor(as_character(ordered[key]), levels=unique_values(as_character(ordered[key]))).values
     return ordered

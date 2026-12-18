@@ -17,7 +17,8 @@ Matches the R package `ezrsurvey` 0.8.0.
   overrule the rule for the columns you name.
 * `plot_nps()` labels detractors, passives and promoters with the shares `calc_nps()` reports.
   The labels were the sums of the rounded bars, which could be a point off.
-
+* `calc_percentage()` and `calc_percentage_multi()` with `sort="desc"` or `"asc"` now order by the
+  count, so answers that tie after rounding follow their real order.
 # ezrsurvey for Python 0.7.1 (unreleased)
 
 Matches the R package `ezrsurvey` 0.7.1.

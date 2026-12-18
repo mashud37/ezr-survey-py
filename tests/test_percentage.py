@@ -32,6 +32,15 @@ def test_sort_sets_the_level_order():
     assert out["pct"].tolist() == sorted(out["pct"], reverse=True)
 
 
+def test_sort_follows_the_count_when_percentages_tie():
+    data = pd.DataFrame({"answer": ["a"] * 61 + ["b"] * 64 + ["c"] * 875})
+    out = ez.calc_percentage(data, "answer", sort="desc")
+    assert out["pct"].tolist() == [88, 6, 6]
+    assert out["n"].tolist() == [875, 64, 61]
+    out = ez.calc_percentage(data, "answer", sort="asc")
+    assert out["n"].tolist() == [61, 64, 875]
+
+
 def test_multi_uses_the_distinct_respondent_denominator():
     df = pd.DataFrame({"respondent_id": ["r1", "r2", "r3"], "m_a": ["A", "A", ""], "m_b": ["B", "", ""]})
     out = ez.calc_percentage_multi(df, "m_", id="respondent_id")
