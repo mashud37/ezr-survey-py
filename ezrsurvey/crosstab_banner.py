@@ -206,9 +206,11 @@ def banner_assemble_wide(long, row_keys, settings):
             values.append(lookup.get((spec["source"], spec["group_item"], variable, item), np.nan))
         columns[name] = values
     wide = pd.DataFrame(columns)
-    wide.attrs["banner_spanners"] = pd.DataFrame(
-        {"col": col_names, "group": [spec["group"] for spec in specs], "label": labels}
-    )
+    wide.attrs["banner_spanners"] = {
+        "col": col_names,
+        "group": [spec["group"] for spec in specs],
+        "label": labels,
+    }
     return wide
 
 
@@ -544,7 +546,7 @@ def crosstab_banner(  # lint-style: ignore FN001,FN003
 
     A DataFrame has a single header row, so the two-row banner header (each
     grouping variable's name spanning its items) is carried in
-    ``.attrs["banner_spanners"]``, and ``flextable=True`` returns the table with
+    ``.attrs["banner_spanners"]`` (a dict of lists: ``col``, ``group``, ``label``), and ``flextable=True`` returns the table with
     a real two-level header. Registered orders (`register_order()`) set the item
     and banner-column ordering automatically. Supplying only the data frame
     builds the full every-question-by-every-question matrix: every variable with

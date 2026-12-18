@@ -102,8 +102,14 @@ def test_flextable_gives_a_two_row_header():
 def test_spanners_record_each_columns_group():
     b = ez.crosstab_banner(podracing_survey, rows="satis_return", cols=["demo_gender", "region"])
     spanners = b.attrs["banner_spanners"]
-    assert {"col", "group", "label"} <= set(spanners.columns)
+    assert set(spanners) == {"col", "group", "label"}
     assert {"Overall", "demo_gender", "region"} <= set(spanners["group"])
+
+
+def test_a_wide_banner_table_can_be_printed():
+    b = ez.crosstab_banner(podracing_survey, rows="satis_return", cols=["demo_gender", "region"])
+    with pd.option_context("display.width", 40):
+        assert "satis_return" in repr(b)
 
 
 def test_data_only_crosses_every_eligible_variable():
@@ -111,7 +117,7 @@ def test_data_only_crosses_every_eligible_variable():
     assert list(b.columns[:3]) == ["variable", "item", "Overall"]
     assert "respondent_id" not in b["variable"].tolist()
     assert "nps_com" not in b["variable"].tolist()
-    assert "respondent_id" not in b.attrs["banner_spanners"]["group"].tolist()
+    assert "respondent_id" not in b.attrs["banner_spanners"]["group"]
     assert len(b.columns) > 10
     assert "motivations" in b["variable"].tolist()
     assert "motivations_speed" not in b["variable"].tolist()
@@ -125,7 +131,7 @@ def test_one_side_may_be_automatic():
 
 def test_max_levels_bounds_the_automatic_selection():
     b = ez.crosstab_banner(podracing_survey, max_levels=5)
-    groups = b.attrs["banner_spanners"]["group"].tolist()
+    groups = b.attrs["banner_spanners"]["group"]
     assert "demo_edu" not in groups
     assert "demo_gender" in groups
 
@@ -268,8 +274,9 @@ def test_auto_selection_puts_binary_columns_across_the_top():
 def test_a_multi_select_block_across_the_top_shares_one_spanner():
     table = ez.crosstab_banner(binary_survey())
     spanners = table.attrs["banner_spanners"]
-    assert list(spanners.loc[spanners["label"].isin(["X", "Y"]), "group"]) == ["b", "b"]
-    assert list(spanners.loc[spanners["label"] == "Solo", "group"]) == ["solo"]
+    pairs = list(zip(spanners["label"], spanners["group"]))
+    assert [group for label, group in pairs if label in ("X", "Y")] == ["b", "b"]
+    assert [group for label, group in pairs if label == "Solo"] == ["solo"]
 
 
 def test_a_multi_select_stub_ignores_unrelated_columns_sharing_its_prefix():
