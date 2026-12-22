@@ -162,8 +162,7 @@ def read_labelled(path, factors=None, numbers=None):  # lint-style: ignore FN001
 
     Codes a file does not declare as missing stay as numbers in a numeric
     column, as do worded codes inside one, such as 96 for "Still at college or
-    university" in the age education ended; recode them before averaging. Needs
-    the pyreadstat package (``pip install ezrsurvey[labelled]``).
+    university" in the age education ended; recode them before averaging.
 
     Port note: pandas columns carry no attributes, so the question wording R
     keeps in each column's ``label`` attribute is in ``frame.attrs["labels"]``,
@@ -212,7 +211,7 @@ def read_labelled(path, factors=None, numbers=None):  # lint-style: ignore FN001
         import pyreadstat
     except ImportError:
         raise ImportError(
-            "read_labelled() needs the 'pyreadstat' package. Install it with pip install ezrsurvey[labelled]."
+            "read_labelled() needs the 'pyreadstat' package. Install it with pip install pyreadstat."
         ) from None
     if not os.path.exists(path):
         raise FileNotFoundError(f"File does not exist: {path}")

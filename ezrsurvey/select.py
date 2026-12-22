@@ -192,7 +192,7 @@ def is_numeric(column):
     Returns
     -------
     bool
-        True for integer and float columns, False for text, categories and
+        True for integer and float columns, False for text, categories, and
         booleans.
 
     See Also

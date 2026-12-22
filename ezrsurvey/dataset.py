@@ -169,7 +169,7 @@ def use_dataset(data):
 
 
 def get_dataset():
-    """Get, check or clear the default dataset.
+    """Get, check, or clear the default dataset.
 
     Companions to `use_dataset()` for inspecting and resetting the session's
     default dataset. `has_dataset()` is the safe way to check before calling

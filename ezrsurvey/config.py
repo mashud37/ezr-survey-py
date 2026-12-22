@@ -119,7 +119,7 @@ def ezrsurvey_options(**options):  # lint-style: ignore FN001
       for column (12) and bar (28) labels.
     - ``bar_label_size``, ``bar_size_step``, ``bar_size_min``: data-label text
       sizing in `plot_bars()`: base size (3.5), reduction per item past the item
-      threshold (0.15) and the floor (2.4).
+      threshold (0.15), and the floor (2.4).
     - ``bar_width``, ``bar_ref_items``: bar thickness. Bars are drawn at
       ``bar_width`` (0.66) of a category slot when a chart has ``bar_ref_items``
       (6) bars, and the fraction scales with the bar count so the *drawn*
@@ -142,7 +142,7 @@ def ezrsurvey_options(**options):  # lint-style: ignore FN001
     - ``brand_fonts_enabled``: set False to keep brand colours but ignore brand
       fonts (default True).
     - ``brand_template_pptx``, ``brand_template_docx``: paths to the brand
-      PowerPoint / Word template used by `report_new()`, `report_deck()` and
+      PowerPoint / Word template used by `report_new()`, `report_deck()`, and
       `scaffold_report()`.
     - ``progress``: whether the slow helpers report which item they are on.
       "auto" (default) reports in an interactive session and stays silent in

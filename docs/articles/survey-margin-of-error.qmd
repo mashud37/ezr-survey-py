@@ -1,9 +1,9 @@
 ---
 title: "How to calculate the margin of error and relative standard error of a survey estimate in Python"
 description: >
-  Calculate the margin of error, the standard error and the relative standard
+  Calculate the margin of error, the standard error, and the relative standard
   error of a survey percentage or mean in Python with one line of ezrsurvey on
-  a pandas DataFrame, for one question, a block of questions or each group.
+  a pandas DataFrame, for one question, a block of questions, or each group.
 jupyter: python3
 ---
 

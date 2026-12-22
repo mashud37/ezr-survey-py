@@ -1,4 +1,4 @@
-"""Look up the world region of a country as people actually type it: endonyms, abbreviations and ISO codes included. Regional breakdowns of a free-text country question depend on it."""
+"""Look up the world region of a country as people actually type it: endonyms, abbreviations, and ISO codes included. Regional breakdowns of a free-text country question depend on it."""
 
 import unicodedata
 
@@ -240,7 +240,7 @@ def transliterate(text):
 
 
 def normalise_country(x):
-    """Fold typed countries down to something matchable: case, punctuation, accents and a leading "the" go."""
+    """Fold typed countries down to something matchable: case, punctuation, accents, and a leading "the" go."""
     out = []
     for value in as_character(x):
         if is_missing(value):
@@ -282,7 +282,7 @@ def recode_region(x, which="region", quiet=False):  # lint-style: ignore FN001
     Vectorised lookup from country name to world `region` or finer `subregion`,
     using the bundled ``country_region`` table. Matching is case-insensitive and
     whitespace-tolerant, and understands the spellings people type as well as
-    ISO 3166-1 alpha-2 and alpha-3 codes, so "USA", "U.S.", "us" and
+    ISO 3166-1 alpha-2 and alpha-3 codes, so "USA", "U.S.", "us", and
     "United States" all resolve alike; blanks and non-answers (see `na_blank()`)
     become missing, and unmatched countries become missing with a one-line
     warning so spelling mismatches are easy to spot.
@@ -290,7 +290,7 @@ def recode_region(x, which="region", quiet=False):  # lint-style: ignore FN001
     A country column that people typed themselves is rarely tidy: in one real
     open salary survey, nine thousand respondents wrote "United States" and
     eight thousand wrote "USA". So the name is folded down before it is looked
-    up (case, stray punctuation, accents and a leading "the" are all dropped)
+    up (case, stray punctuation, accents, and a leading "the" are all dropped)
     and then tried against the bundled table, then against a table of the
     spellings people actually use: endonyms ("Deutschland", "Brasil"), the
     constituent countries of the United Kingdom, and ISO 3166-1 alpha-2 and
@@ -382,7 +382,7 @@ def add_region(data=None, country=None, region_to="region", subregion=False, qui
     The data-frame-friendly form of `recode_region()`: point it at an existing
     country column and it appends a region column (named via `region_to`) and,
     optionally, a ``subregion``. Handy right after `read_folder()` to enrich raw
-    exports before grouping by region. The lookup, matching and
+    exports before grouping by region. The lookup, matching, and
     unmatched-country warning behave exactly as in `recode_region()`.
 
     Parameters

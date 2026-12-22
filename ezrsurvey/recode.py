@@ -68,8 +68,8 @@ def drop_items(x, items, trim=True):
     """Drop unwanted answer categories from a question.
 
     Removes specific answer values, typically catch-all or uninformative options
-    such as "Other", "Don't know" or "Not applicable", by turning them into
-    missing values, so they fall out of counts, percentages and charts and the
+    such as "Other", "Don't know", or "Not applicable", by turning them into
+    missing values, so they fall out of counts, percentages, and charts and the
     remaining percentages re-base on the answers you keep. The summary helpers
     (`calc_percentage()`, `calc_percentage_multi()`, `calc_percentage_batch()`)
     and `crosstab()` take a ``drop=`` argument that applies this for you before
@@ -327,7 +327,7 @@ def nps_group(x, labels=False):
     """Classify Net Promoter Score answers into groups.
 
     Collapses a 0-10 "how likely to recommend" question into the three standard
-    NPS groups: detractors (0-6), passives (7-8) and promoters (9-10). The
+    NPS groups: detractors (0-6), passives (7-8), and promoters (9-10). The
     signed -1/0/1 coding is deliberate: its mean, times 100, is exactly the Net
     Promoter Score, which is how `calc_nps()` computes the headline number.
     Inputs are run through `ensure_numeric()` first, so worded answers like
@@ -410,7 +410,7 @@ def split_multi(data=None, column=None, split="auto", prefix=None):  # lint-styl
 
     Turns the single cell a spreadsheet export gives a "tick all that apply"
     question ("Speed; Drivers; Betting") into the one-column-per-option layout
-    the rest of the package expects, so `calc_percentage_multi()`, `crosstab()`
+    the rest of the package expects, so `calc_percentage_multi()`, `crosstab()`,
     and the plots all work on it.
 
     The new columns are named `prefix` plus the answer text verbatim, which keeps
@@ -430,7 +430,7 @@ def split_multi(data=None, column=None, split="auto", prefix=None):  # lint-styl
         The packed column.
     split : str
         The delimiter between answers inside a cell. "auto" (default) detects
-        ";", "|" or ",", in that order. Pass a string to force one.
+        ";", "|", or ",", in that order. Pass a string to force one.
     prefix : str, optional
         Prefix for the new column names. Defaults to the column's own name
         followed by an underscore, e.g. ``motivations_``.

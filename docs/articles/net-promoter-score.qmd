@@ -3,7 +3,7 @@ title: "How to calculate the Net Promoter Score in Python"
 description: >
   Calculate the Net Promoter Score (NPS) from a 0 to 10 recommendation question
   in Python with one line of ezrsurvey on a pandas DataFrame: the score, the
-  shares of promoters, passives and detractors, by group and as a chart.
+  shares of promoters, passives, and detractors, by group and as a chart.
 jupyter: python3
 ---
 
@@ -87,7 +87,7 @@ ez.calc_nps(europe, "nps_value")
 coloured by group, with the score in the title.
 
 ```{python}
-#| fig-alt: "Bar chart of the answers from 0 to 10 to the recommendation question, with detractors in red, passives in yellow and promoters in green. The most common answers are 8 with 22% and 7 with 20%. The title reads Net Promoter Score of 7."
+#| fig-alt: "Bar chart of the answers from 0 to 10 to the recommendation question, with detractors in red, passives in yellow, and promoters in green. The most common answers are 8 with 22% and 7 with 20%. The title reads Net Promoter Score of 7."
 ez.plot_nps(survey, "nps_value")
 ```
 
@@ -129,7 +129,7 @@ ez.calc_percentage(grouped, "group",
 
 ## The same score by hand
 
-Without `labels`, `nps_group()` returns -1 for a detractor, 0 for a passive
+Without `labels`, `nps_group()` returns -1 for a detractor, 0 for a passive,
 and 1 for a promoter. The mean of those numbers, multiplied by 100, is the
 score.
 

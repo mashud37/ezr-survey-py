@@ -228,7 +228,7 @@ def set_weights(*specs, **named):  # lint-style: ignore FN001
     *specs : dict or str
         One scheme per variable, or one weight column. A single string names a
         numeric column of weights, ``set_weights("anweight")``; the column is
-        scaled to mean 1, and a column that is missing, not numeric, negative or
+        scaled to mean 1, and a column that is missing, not numeric, negative, or
         zero in every row is an error, as is a row without a weight. Otherwise,
         one scheme per variable carrying a ``variable`` entry and a share per
         category: ``{"variable": "demo_gender", "Male": 0.49, "Female": 0.50,

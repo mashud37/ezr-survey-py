@@ -143,8 +143,7 @@ def export_summary_xlsx(  # lint-style: ignore FN001
     `calc_percentage()` table and a `plot_bars()` chart; check-all-that-apply
     blocks get a `calc_percentage_multi()` table (based on the respondents who
     picked any option) and a bar chart. This is the "hand the client a tabbed
-    workbook" counterpart to the slide/Word builders (`report_deck()`). Needs
-    the ``excel`` extra.
+    workbook" counterpart to the slide/Word builders (`report_deck()`).
 
     Worksheets are named from each question (cleaned to valid, unique Excel
     names). The table is written from cell A1; the chart, when included, is
@@ -170,7 +169,7 @@ def export_summary_xlsx(  # lint-style: ignore FN001
         Include the chart beneath each table. Default True.
     sort : str
         Level ordering for categorical tables: "none" (default, respecting any
-        registered order), "desc" or "asc".
+        registered order), "desc", or "asc".
     digits : int
         Decimal places for percentages. Default 0.
     weights : bool, dict or list, optional

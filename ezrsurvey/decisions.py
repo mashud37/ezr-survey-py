@@ -26,7 +26,7 @@ def build_plot(plot):
 
 
 def normalize_bands(bands):
-    """A band spec as a data frame with from, to, label and colour columns."""
+    """A band spec as a data frame with from, to, label, and colour columns."""
     frame = pd.DataFrame(bands).reset_index(drop=True)
     if not {"from", "to", "label"}.issubset(frame.columns):
         raise ValueError("`bands` must have columns `from`, `to` and `label`.")
@@ -64,7 +64,7 @@ def annotate_bands(plot, bands, axis="x", at=None, label_offset=None, labels=Tru
     Adds the BAD / OK / GOOD style decision markers survey charts carry: for
     each band a thin coloured marker line runs along one axis, with a bold
     centred label, so a reader instantly sees where "good" and "bad" lie.
-    Supply a band spec (a data frame with ``from``, ``to``, ``label`` and
+    Supply a band spec (a data frame with ``from``, ``to``, ``label``, and
     optional ``colour``, or one of the `bands_rating_3()` presets), the `axis`
     the bands run along, and `at`: the position on the opposite axis for the
     marker line (usually the top of the panel; inferred from the plot when
@@ -253,7 +253,7 @@ def bands_rating_3(from_=None, to=None):
     Returns
     -------
     pandas.DataFrame
-        ``label``, ``from``, ``to`` and ``colour``.
+        ``label``, ``from``, ``to``, and ``colour``.
 
     See Also
     --------
@@ -280,7 +280,7 @@ def bands_rating_5(from_=None, to=None):
     Returns
     -------
     pandas.DataFrame
-        ``label``, ``from``, ``to`` and ``colour``.
+        ``label``, ``from``, ``to``, and ``colour``.
 
     See Also
     --------
@@ -306,7 +306,7 @@ def bands_nps(from_=None, to=None):
     Returns
     -------
     pandas.DataFrame
-        ``label``, ``from``, ``to`` and ``colour``.
+        ``label``, ``from``, ``to``, and ``colour``.
 
     See Also
     --------
@@ -331,7 +331,7 @@ def bands_nps_score(from_=None, to=None):
     Returns
     -------
     pandas.DataFrame
-        ``label``, ``from``, ``to`` and ``colour``.
+        ``label``, ``from``, ``to``, and ``colour``.
 
     See Also
     --------

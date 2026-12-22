@@ -1,4 +1,4 @@
-"""Measure how precise survey estimates are: standard errors, relative errors, margins and a plain-language verdict. Report appendices and footnotes quote these."""
+"""Measure how precise survey estimates are: standard errors, relative errors, margins, and a plain-language verdict. Report appendices and footnotes quote these."""
 
 import math
 
@@ -255,7 +255,7 @@ def effective_n(weights):
 
 
 def diagnose_one(x, kind, z, w=None):
-    """One row of diagnostics for one column: its estimate, error, margin and rating.
+    """One row of diagnostics for one column: its estimate, error, margin, and rating.
 
     With weights `w`, the estimate is weighted and the error uses the effective
     sample size of the answering rows, sum(w)^2 / sum(w^2).
@@ -328,7 +328,7 @@ def diagnose(data=None, *columns, type="auto", by=None, z=Z_95, digits=2, weight
     The headline diagnostics wrapper: for each selected column it auto-detects
     whether it is a point estimate (numeric, e.g. a 1-5 rating) or a proportion
     (categorical), and returns a tidy table of sample size, estimate, standard
-    error, relative standard error and margin of error: the whole appendix
+    error, relative standard error, and margin of error: the whole appendix
     "Data info" block as one call.
 
     For numeric columns the estimate is the mean and the error is in rating
@@ -352,7 +352,7 @@ def diagnose(data=None, *columns, type="auto", by=None, z=Z_95, digits=2, weight
     *columns : str or selector
         Columns to diagnose, e.g. ``starts_with("ratings_")``, "demo_gender".
     type : str
-        Force the estimate type: "auto" (default, detect per column), "mean" or
+        Force the estimate type: "auto" (default, detect per column), "mean", or
         "prop".
     by : str or list of str, optional
         Grouping column(s); diagnostics are computed within group.
@@ -370,7 +370,7 @@ def diagnose(data=None, *columns, type="auto", by=None, z=Z_95, digits=2, weight
     -------
     pandas.DataFrame
         One row per column (per group), with ``variable``, ``type``, ``unit``,
-        ``n``, ``n_eff``, ``estimate``, ``se``, ``rse``, ``moe`` and
+        ``n``, ``n_eff``, ``estimate``, ``se``, ``rse``, ``moe``, and
         ``precision``. ``n_eff`` is the effective sample size, equal to ``n``
         without weights. For
         type "mean", ``unit`` is "points"; for proportions it is "ppt"
@@ -476,7 +476,7 @@ def precision_summary(data=None, *columns, z=Z_95, weights=None):  # lint-style:
     -------
     EzrsurveyPrecision
         A dict with ``n``, the per-variable ``table``, ``overall_rse``,
-        ``rating`` and the ``bullets``. Printing it shows the bullet points.
+        ``rating``, and the ``bullets``. Printing it shows the bullet points.
 
     See Also
     --------

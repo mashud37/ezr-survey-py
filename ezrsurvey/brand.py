@@ -1,4 +1,4 @@
-"""Adopt an organisation's brand colours, fonts and template from its PowerPoint or Word theme. Charts and reports read the brand options this sets."""
+"""Adopt an organisation's brand colours, fonts, and template from its PowerPoint or Word theme. Charts and reports read the brand options this sets."""
 
 import os
 import re
@@ -117,7 +117,7 @@ def use_brand(template=None, colors=None, fonts=None, quiet=False):  # lint-styl
     template and makes it the session default for everything ezrsurvey
     produces: charts pick up the brand accent colours and body font, and the
     template file itself becomes the default reference document for
-    `report_new()`, `report_deck()` and `scaffold_report()`.
+    `report_new()`, `report_deck()`, and `scaffold_report()`.
 
     Extraction reads the theme part inside the template: accent colours 1-6
     become ``brand_colors`` (first accent = ``brand_color_primary``, the default
@@ -215,7 +215,7 @@ def brand_info():
     -------
     EzrsurveyBrand
         A dict with ``colors``, ``color_primary``, ``font_major``,
-        ``font_minor``, ``template_pptx`` and ``template_docx``, each None when
+        ``font_minor``, ``template_pptx``, and ``template_docx``, each None when
         unset. Printing it shows a short summary.
 
     See Also

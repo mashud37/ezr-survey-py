@@ -1,4 +1,4 @@
-"""Cross-tabulate two survey questions as counts, percentages or an aggregate of a third column. The banner table builds its blocks from these crosstabs."""
+"""Cross-tabulate two survey questions as counts, percentages, or an aggregate of a third column. The banner table builds its blocks from these crosstabs."""
 
 import numpy as np
 import pandas as pd
@@ -111,7 +111,7 @@ def cell_values(counts, cell, digits):
 
 
 def crosstab_long(data, x_name, y_name, request):
-    """The crosstab cells in long form, under the fixed names ``.x``, ``.y`` and ``.value``.
+    """The crosstab cells in long form, under the fixed names ``.x``, ``.y``, and ``.value``.
 
     The counting runs on a frame built here from only the columns it needs, so
     a survey column called ``value`` or ``n`` cannot collide with the names the
@@ -122,10 +122,10 @@ def crosstab_long(data, x_name, y_name, request):
         x_name: The row question.
         y_name: The column question.
         request: A dict of ``cell``, ``value`` (a column name or None), ``fn``,
-            ``digits``, ``na_rm``, ``drop`` and ``weights``.
+            ``digits``, ``na_rm``, ``drop``, and ``weights``.
 
     Returns:
-        A DataFrame of ``.x``, ``.y`` and ``.value``, one row per cell, with
+        A DataFrame of ``.x``, ``.y``, and ``.value``, one row per cell, with
         categorical margins wherever an order applies.
     """
     w = resolve_weights(data, request["weights"])
@@ -195,7 +195,7 @@ def crosstab(  # lint-style: ignore FN001,FN003
         Column variable.
     cell : str
         What to put in each cell when `value` is not given: "count" (default),
-        "row_pct", "col_pct" or "total_pct".
+        "row_pct", "col_pct", or "total_pct".
     value : str, optional
         Numeric column to aggregate per cell instead of counting.
     fn : callable, optional

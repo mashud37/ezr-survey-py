@@ -57,7 +57,7 @@ def is_ggplot(value):
 
 
 def save_plot(plot, path, width=PLOT_WIDTH, height=PLOT_HEIGHT, dpi=PLOT_DPI, bg="transparent", **kwargs):  # lint-style: ignore FN003
-    """Quick-save a plot to PNG, SVG or PDF.
+    """Quick-save a plot to PNG, SVG, or PDF.
 
     A thin, pipe-friendly wrapper around plotnine's ``ggplot.save()`` that picks
     the format from the file extension and uses presentation-friendly defaults
@@ -140,7 +140,7 @@ def write_xlsx(sheets, path):
 
 
 def save_data(data, path, na="", **kwargs):
-    """Quick-save a table to CSV, TSV or XLSX.
+    """Quick-save a table to CSV, TSV, or XLSX.
 
     A pipe-friendly one-liner for dropping a summary table to disk. The format is
     taken from the file extension. For .xlsx, pass a single data frame for one

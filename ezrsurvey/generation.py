@@ -18,7 +18,7 @@ def generation_scheme(scheme="pew"):
     Returns the birth-year boundaries for a named generational scheme, for use by
     `recode_generation()`. The "pew" scheme uses the Pew Research Center
     boundaries: Silent (1928-45), Baby Boomer (1946-64), Gen X (1965-80),
-    Millennial (1981-96), Gen Z (1997-2012) and Gen Alpha (2013+). To use
+    Millennial (1981-96), Gen Z (1997-2012), and Gen Alpha (2013+). To use
     different cut-offs, build your own data frame with ``from`` and ``label``
     columns and pass it to `recode_generation()`'s `scheme` argument.
 
@@ -30,7 +30,7 @@ def generation_scheme(scheme="pew"):
     Returns
     -------
     pandas.DataFrame
-        ``label``, ``from`` (first birth year) and ``to`` (last birth year;
+        ``label``, ``from`` (first birth year), and ``to`` (last birth year;
         ``inf`` for the open-ended youngest cohort).
 
     See Also

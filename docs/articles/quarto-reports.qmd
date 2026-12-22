@@ -1,7 +1,7 @@
 ---
 title: "How to write a survey report with Quarto in Python"
 description: >
-  A survey report you edit once and render again each wave, as HTML, PDF, Word
+  A survey report you edit once and render again each wave, as HTML, PDF, Word,
   or PowerPoint.
 jupyter: python3
 ---
@@ -55,7 +55,7 @@ ez.scaffold_report("pptx", path="report.qmd")
 
 The file contains a working report and not an empty skeleton. It has the
 setup, the reading of the data, a profile of the respondents, the headline
-measures, a driver model, a chart or two and an appendix on precision. Between
+measures, a driver model, a chart or two, and an appendix on precision. Between
 them stands placeholder text that says what each section is for.
 
 ```{python}
@@ -122,7 +122,7 @@ time.
 | You want | Use |
 | --- | --- |
 | A deck from a dict of charts, no shape to control | `report_deck()` |
-| A deck with chapters, commentary and mixed slides | `report_new()` and the `report_*` builders |
+| A deck with chapters, commentary, and mixed slides | `report_new()` and the `report_*` builders |
 | A document you will edit and re-render each wave | `scaffold_report()` |
-| The same analysis as html, pdf, docx and pptx | `scaffold_report()`, one per format |
+| The same analysis as html, pdf, docx, and pptx | `scaffold_report()`, one per format |
 | A worked example to learn from | `example_report()` |

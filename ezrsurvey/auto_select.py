@@ -1,4 +1,4 @@
-"""Classify columns for the automatic "every question" selection: scales, categories, free text and multi-select blocks. The banner table and the summary workbook choose their variables with these."""
+"""Classify columns for the automatic "every question" selection: scales, categories, free text, and multi-select blocks. The banner table and the summary workbook choose their variables with these."""
 
 from .rbase import is_missing, is_numeric_vector
 from .recode import na_blank
@@ -19,7 +19,7 @@ def distinct_count(values):
 
 
 def col_kind(x):
-    """Classify one column as numeric, constant, free text or an ordinary categorical question."""
+    """Classify one column as numeric, constant, free text, or an ordinary categorical question."""
     if is_numeric_vector(x):
         return {"kind": "numeric", "nd": distinct_count(x)}
     answers = na_blank(x)

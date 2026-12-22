@@ -46,12 +46,12 @@ def truncate(text, width):
 
 
 def prep_comments(data, cols, trim, by=None):
-    """Stack the comment columns into one table: blanks, short answers and excluded terms removed.
+    """Stack the comment columns into one table: blanks, short answers, and excluded terms removed.
 
     Args:
         data: The survey data.
         cols: The comment columns.
-        trim: ``min_chars``, ``max_chars`` and ``exclude``, as the samplers take them.
+        trim: ``min_chars``, ``max_chars``, and ``exclude``, as the samplers take them.
         by: Grouping columns to carry along.
     """
     min_chars = trim["min_chars"]
@@ -136,7 +136,7 @@ def sample_comments(  # lint-style: ignore FN001
     Returns
     -------
     pandas.DataFrame
-        ``source``, ``comment`` and ``length``, plus the `by` column when one
+        ``source``, ``comment``, and ``length``, plus the `by` column when one
         is given.
 
     See Also
@@ -188,7 +188,7 @@ def build_tfidf(comments, stopset=()):
     """Term-presence and row-normalised TF-IDF matrices, with smoothed IDF as R's version computes it.
 
     Returns:
-        A dict with ``tf``, ``tfidf`` (numpy arrays, one row per comment) and
+        A dict with ``tf``, ``tfidf`` (numpy arrays, one row per comment), and
         the sorted ``vocab``, or None when no comment has a usable word.
     """
     tokens = tokenize_comments(comments, set(stopset))
@@ -301,7 +301,7 @@ def sample_comments_diverse(  # lint-style: ignore FN001
     Returns
     -------
     pandas.DataFrame
-        ``source``, ``comment``, ``length`` and the ``info`` score, ordered by
+        ``source``, ``comment``, ``length``, and the ``info`` score, ordered by
         selection.
 
     See Also

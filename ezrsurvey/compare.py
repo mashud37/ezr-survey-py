@@ -49,7 +49,7 @@ def compare_values(current, previous, by="feature", value="performance"):
     Returns
     -------
     pandas.DataFrame
-        The key column, ``previous``, ``current`` and ``difference``
+        The key column, ``previous``, ``current``, and ``difference``
         (``current - previous``).
 
     See Also

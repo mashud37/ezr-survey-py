@@ -1,4 +1,4 @@
-"""Turn survey questions into percentage and summary tables, optionally grouped and weighted. These tables are what the charts, workbooks and reports consume."""
+"""Turn survey questions into percentage and summary tables, optionally grouped and weighted. These tables are what the charts, workbooks, and reports consume."""
 
 import numpy as np
 import pandas as pd
@@ -212,7 +212,7 @@ def calc_percentage(  # lint-style: ignore FN001,FN003
         sum to about 100 per group.
     sort : str
         Order of `column`: "none" (default, data order), "desc" (largest
-        percentage first) or "asc".
+        percentage first), or "asc".
     levels : list of str, optional
         An explicit level order for `column`. Overrides `sort`. If omitted and
         ``sort="none"``, a registered order for this variable is applied
@@ -241,7 +241,7 @@ def calc_percentage(  # lint-style: ignore FN001,FN003
     Returns
     -------
     pandas.DataFrame
-        `column`, ``n`` and ``pct`` (and ``wpct`` when weighting is active) in
+        `column`, ``n``, and ``pct`` (and ``wpct`` when weighting is active) in
         long form, or one row per group with an answer column each (wide form).
 
     See Also
@@ -364,7 +364,7 @@ def calc_percentage_multi(  # lint-style: ignore FN001,FN003
         un-mangling exporter artefacts ("A...B" to "A / B").
     split : str or bool
         How to handle a question packed into a single cell per respondent
-        ("Speed; Drivers"). "auto" (default) detects ";", "|" or "," and splits
+        ("Speed; Drivers"). "auto" (default) detects ";", "|", or "," and splits
         on it; pass a string to force a delimiter, or False never to split. Only
         ever applies when `prefix` selects exactly one column.
     weights : optional
@@ -376,7 +376,7 @@ def calc_percentage_multi(  # lint-style: ignore FN001,FN003
     Returns
     -------
     pandas.DataFrame
-        ``option``, ``n`` (respondents choosing it) and ``pct`` (and ``wpct``
+        ``option``, ``n`` (respondents choosing it), and ``pct`` (and ``wpct``
         when weighting is active).
 
     See Also
@@ -486,13 +486,13 @@ def calc_summary(data=None, column=None, by=None, na_rm=True, weights=None):  # 
     weights : bool, str, dict or list, optional
         Survey weighting: None (default) uses the session scheme from
         `set_weights()` if set; False forces unweighted; or pass an ad-hoc
-        scheme or the name of a weight column. When weighting is active the ``mean``, ``median`` and ``sd``
+        scheme or the name of a weight column. When weighting is active the ``mean``, ``median``, and ``sd``
         become their weighted versions (``n`` stays the unweighted base).
 
     Returns
     -------
     pandas.DataFrame
-        ``n`` (non-missing count), ``mean``, ``median`` and ``sd``, one row per
+        ``n`` (non-missing count), ``mean``, ``median``, and ``sd``, one row per
         group when `by` is supplied.
 
     See Also

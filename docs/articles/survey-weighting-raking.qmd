@@ -3,7 +3,7 @@ title: "How to weight survey data in Python by rim weighting"
 description: >
   Weight survey data to known population shares in Python by rim weighting
   (raking) with one call of ezrsurvey on a pandas DataFrame, so that every later
-  percentage, mean and Net Promoter Score is weighted, and read what the
+  percentage, mean, and Net Promoter Score is weighted, and read what the
   weighting costs in precision.
 jupyter: python3
 ---

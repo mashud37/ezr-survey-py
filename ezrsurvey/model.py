@@ -1,4 +1,4 @@
-"""Score Net Promoter and rank what drives an outcome, as relative weights, a random forest or plain correlation. The importance/performance chart plots these results."""
+"""Score Net Promoter and rank what drives an outcome, as relative weights, a random forest, or plain correlation. The importance/performance chart plots these results."""
 
 import numpy as np
 import pandas as pd
@@ -36,7 +36,7 @@ def calc_nps(data=None, value=None, by=None, weights=None):  # lint-style: ignor
     """Net Promoter Score.
 
     Computes NPS from a 0-10 recommendation question. Respondents are bucketed
-    by `nps_group()` into detractors (0-6), passives (7-8) and promoters
+    by `nps_group()` into detractors (0-6), passives (7-8), and promoters
     (9-10); the score is the percentage of promoters minus the percentage of
     detractors, which equals ``100 * mean()`` of the signed -1/0/1 coding.
     Missing or out-of-range scores are dropped before the mean. Text answers are
@@ -68,7 +68,7 @@ def calc_nps(data=None, value=None, by=None, weights=None):  # lint-style: ignor
     -------
     pandas.DataFrame
         ``n`` (valid responses), ``nps`` (-100 to 100), the three group shares
-        (``pct_detractors``, ``pct_passives``, ``pct_promoters``) and the counts
+        (``pct_detractors``, ``pct_passives``, ``pct_promoters``), and the counts
         behind them (``detractors``, ``passives``, ``promoters``), one row per
         group when `by` is given.
 
@@ -283,7 +283,7 @@ def calc_importance(data=None, outcome=None, predictors=None, method="rwa", reco
     predictors : str, selector or list
         The predictor columns, e.g. ``starts_with("ratings_")``.
     method : str
-        "rwa" (default), "forest" (needs scikit-learn) or "correlation".
+        "rwa" (default), "forest" (needs scikit-learn), or "correlation".
     recode : bool
         If True (default), text predictor columns are mapped to 1-5 with
         `recode_likert()`; numeric columns are left as-is.
@@ -361,7 +361,7 @@ def ipm_model(data=None, outcome=None, rating_prefix=None, method="rwa", recode=
     Returns
     -------
     pandas.DataFrame
-        ``feature``, ``importance``, ``performance`` and ``perf_class`` (the
+        ``feature``, ``importance``, ``performance``, and ``perf_class`` (the
         performance band as a 1-5 categorical).
 
     See Also

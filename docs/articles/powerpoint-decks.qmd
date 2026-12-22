@@ -10,10 +10,10 @@ A survey project ends with the deck, and much of our time goes into building
 that deck again by hand for every wave. `report_deck()` from the ezrsurvey
 package writes a PowerPoint deck in one call. We give it a dict. The keys
 become the titles of the slides, and each value becomes the content of its
-slide. Decks need the `reports` extra.
+slide.
 
 ```bash
-pip install "ezrsurvey[reports]"
+pip install ezrsurvey
 ```
 
 Everything on this page writes into a temporary folder.
@@ -43,7 +43,7 @@ respondent.
 The package offers two routes to a deck. The one call above builds a deck that
 needs no particular shape. A builder that works one slide at a time makes a
 deck that has a shape. Both routes write a real `.pptx` file through
-`python-pptx`, so the result opens in PowerPoint, Keynote and Google Slides.
+`python-pptx`, so the result opens in PowerPoint, Keynote, and Google Slides.
 
 ## One call
 
@@ -53,7 +53,7 @@ is sized to fill the slide. A list of strings becomes a list of bullet points.
 
 ## A slide at a time
 
-A deck with chapters, dividers and commentary is put together step by step.
+A deck with chapters, dividers, and commentary is put together step by step.
 Each call takes the document and returns it, so we build the deck by passing
 it from one call to the next.
 
@@ -78,7 +78,7 @@ ez.report_save(deck, os.path.join(deck_dir, "deck.pptx"))
 
 `report_slide()` makes a slide with a title and one thing, and most slides are
 like that. `report_add_slide()` opens a slide that we then add to with
-`report_add_plot()`, `report_add_table()` and `report_add_text()`. It is for
+`report_add_plot()`, `report_add_table()`, and `report_add_text()`. It is for
 the slides that carry more than one element.
 
 The same calls produce a Word document. Sections then become headings and not
@@ -102,9 +102,9 @@ ez.use_brand("brand/org-template.pptx")
 ```
 
 This call reads the theme of the template. The accent colours become the
-palette behind `plot_bars()`, `pal_brand()` and `scale_fill_brand()`. The body
+palette behind `plot_bars()`, `pal_brand()`, and `scale_fill_brand()`. The body
 typeface becomes the default for `theme_ezrsurvey()`. The file itself becomes
-the reference document for `report_new()`, `report_deck()` and
+the reference document for `report_new()`, `report_deck()`, and
 `scaffold_report()`. When we have no template to hand, we set the values
 directly.
 
@@ -119,7 +119,7 @@ Both can live in an `.ezrsurvey.yml` profile if we want them for every
 project. The profile is the same file that the R package reads, so a team that
 works in both languages shares one profile. The palettes that carry a meaning
 keep that meaning whatever the brand is. `pal_rating` and `pal_nps` stay red,
-amber and green, because a detractor in the colour of a logo would make the
+amber, and green, because a detractor in the colour of a logo would make the
 chart lie.
 
 > A brand typeface only reaches the chart when it is installed on the machine
@@ -161,7 +161,7 @@ Google Slides imports PowerPoint files, so the route above is also the route
 to Google Slides. We build the deck and then use **File > Import slides**, or
 we open the `.pptx` file straight from Drive.
 
-Chart images, text boxes, bullet points, speaker notes and theme colours all
+Chart images, text boxes, bullet points, speaker notes, and theme colours all
 survive the import. Two things need our attention. Fonts that are not in the
 catalogue of Google are replaced by other fonts. If Slides is the destination,
 we therefore brand with a font that is in the catalogue

@@ -3,12 +3,12 @@
 > **This is the Python port of the R package
 > [`ezrsurvey`](https://github.com/mashud37/ezr-research/tree/main/ezr-survey).** The R package
 > is the original and the specification: every function here has the same name, arguments,
-> defaults and results as its R counterpart. The port tracks R version 0.8.0.
+> defaults, and results as its R counterpart. The port tracks R version 0.8.0.
 
 `ezrsurvey` turns the things consumer-survey analysts do over and over into single-line helpers:
 loading and stacking survey exports, turning questions into percentages, recoding rating and Net
 Promoter scales, weighting, cross-tabulating, modelling what drives satisfaction, checking sampling
-precision, and producing static, presentation-ready charts, workbooks and decks. It is built on
+precision, and producing static, presentation-ready charts, workbooks, and decks. It is built on
 pandas and plotnine, and ships the same two simulated datasets as the R package,
 `podracing_survey` (a Star Wars pod-racing fan survey) and `shopping_survey` (an Edwardian
 shopping survey), so every example runs out of the box.
@@ -19,19 +19,8 @@ The documentation, with articles and a page for every function, is at
 ## Installation
 
 ```sh
-pip install "ezrsurvey[all]"
+pip install ezrsurvey
 ```
-
-The core needs pandas, numpy, plotnine and PyYAML. Extras add the optional features:
-
-| Extra | Adds | For |
-| --- | --- | --- |
-| `drivers` | scikit-learn | `calc_importance(method="forest")` |
-| `excel` | XlsxWriter | `.xlsx` saves, `export_xlsx()`, `export_summary_xlsx()` |
-| `reports` | python-pptx, python-docx | the `report_*()` deck and Word builders |
-| `quotes` | squarify | `plot_quotes_tree()` |
-| `repel` | adjustText | non-overlapping labels in `plot_ipm()` |
-| `all` | every extra | |
 
 ## The 60-second tour
 
@@ -61,7 +50,7 @@ ez.calc_percentage(survey, "satis_return", by="region", wide=True)
 # A master banner table: questions down the side, groups across the top
 ez.crosstab_banner(survey, rows=["satis_return", "nps_value"], cols=["demo_gender", "region"])
 
-# 2. A labelled bar chart: orientation, wrapping and order chosen automatically
+# 2. A labelled bar chart: orientation, wrapping, and order chosen automatically
 ez.calc_percentage(survey, "fav_driver").pipe(ez.plot_bars)
 
 # A whole block of rating questions as one stacked chart
@@ -95,7 +84,7 @@ tidyselect helpers are exported by the package, and `%>%` becomes `DataFrame.pip
 | `set_weights(c(variable = "demo_gender", Male = 0.49, Female = 0.51))` | `ez.set_weights({"variable": "demo_gender", "Male": 0.49, "Female": 0.51})` |
 | `convert_currency(100, from = "EUR")` | `ez.convert_currency(100, from_="EUR")` |
 
-Factors become categorical columns, `NA` becomes `NaN`, messages go to stderr and warnings are
+Factors become categorical columns, `NA` becomes `NaN`, messages go to stderr, and warnings are
 Python warnings. Results match R's, rounding included. Where the two languages cannot agree
 (random draws, chart pixels, Office table styling) `CONVENTIONS.md` lists the difference.
 

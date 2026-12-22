@@ -1,4 +1,4 @@
-"""Group, order and pivot tables the way dplyr and tidyr do, so summaries come out in R's row and column order. The percentage, crosstab and banner helpers build on these."""
+"""Group, order, and pivot tables the way dplyr and tidyr do, so summaries come out in R's row and column order. The percentage, crosstab, and banner helpers build on these."""
 
 import pandas as pd
 

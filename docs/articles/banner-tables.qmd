@@ -65,7 +65,7 @@ ez.crosstab_banner(survey,
 ```
 
 `cell` overrides that choice when we want something specific. It takes
-`"pct"`, `"count"`, `"mean"` or `"diff"`. `"diff"` gives the distance of each
+`"pct"`, `"count"`, `"mean"`, or `"diff"`. `"diff"` gives the distance of each
 group from `Overall`. It is the version to read when we are looking for what
 makes a group different from the others.
 
@@ -117,7 +117,7 @@ Banner variables chosen automatically: 34 question(s) across 12 grouping variabl
 Continue? [Y/n]
 ```
 
-Identifier columns, free text and any column with more distinct answers than
+Identifier columns, free text, and any column with more distinct answers than
 `max_levels` are left out. When we name the variables ourselves, that is our
 own decision, and it is never questioned. The prompt only appears when someone
 is there to answer it, so an unattended script cannot stall on it.

@@ -2,14 +2,14 @@
 title: "Getting started with ezrsurvey"
 description: >
   A whole survey analysis in Python on the practice data: percentages, Net
-  Promoter Score, drivers of satisfaction, precision and saving the results.
+  Promoter Score, drivers of satisfaction, precision, and saving the results.
 jupyter: python3
 ---
 
 `ezrsurvey` turns the tasks that analysts of consumer surveys do over and over
 again into helpers of a single line. This article walks through a typical
 analysis of the `podracing_survey` dataset, which comes with the package. We
-go from the raw answers to percentages, models, diagnostics and a chart that
+go from the raw answers to percentages, models, diagnostics, and a chart that
 could go on a slide.
 
 ```{python}
@@ -23,16 +23,16 @@ survey = ez.podracing_survey
 `podracing_survey` holds the answers of 1,000 simulated respondents. It has
 demographics, a recommendation question that people answer from 0 to 10,
 ratings of features in words, a check-all-that-apply question about
-motivations, questions about brands and comments in open text.
+motivations, questions about brands, and comments in open text.
 
 ```{python}
 survey[["respondent_id", "demo_gender", "demo_age", "nps_value"]]
 ```
 
-## Percentages without groupby, count and pivot
+## Percentages without groupby, count, and pivot
 
 `calc_percentage()` is the function that we use most. It gives the counts, the
-percentages and the order of the answers in one call. We name columns as
+percentages, and the order of the answers in one call. We name columns as
 strings.
 
 ```{python}
@@ -125,8 +125,7 @@ rate it. Unless we say otherwise, the importance comes from relative weights
 against the recommendation score. `plot_ipm()` draws the two against each
 other. `method="forest"` runs a random forest as a second check. A random
 forest also sees effects that are not straight lines, which relative weights
-cannot see. The forest needs the `drivers` extra
-(`pip install "ezrsurvey[drivers]"`).
+cannot see.
 
 ```{python}
 model = ez.ipm_model(survey, "nps_value", "ratings_")
@@ -150,7 +149,7 @@ ez.plot_diff(ez.compare_values(model, previous))
 
 ## How precise is it?
 
-`diagnose()` reports the standard error, the relative standard error and the
+`diagnose()` reports the standard error, the relative standard error, and the
 margin of error for any column. For a column of numbers it reports them for
 the mean. For a column of answers in words it reports them for a share.
 
@@ -200,7 +199,7 @@ in the study. That is why `precision_summary()` reports it.
 Every table and chart can be saved in one line, and the file that we name is
 written. A path with a folder in it (`"tables/gender.xlsx"`) creates the
 folder. `ez.ezrsurvey_options(output_dir="outputs")` collects the file names
-that have no folder in one folder. Excel files need the `excel` extra.
+that have no folder in one folder.
 
 ```python
 gender = ez.calc_percentage(survey, "demo_gender")

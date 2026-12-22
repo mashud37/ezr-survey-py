@@ -1,4 +1,10 @@
-# ezrsurvey for Python 0.8.0 (unreleased)
+# ezrsurvey for Python 0.9.0 (unreleased)
+
+* `pip install ezrsurvey` installs everything the package uses. The extras `drivers`, `excel`,
+  `reports`, `quotes`, `repel`, `labelled`, and `all` are gone, and their packages are now
+  ordinary dependencies.
+
+# ezrsurvey for Python 0.8.0
 
 Matches the R package `ezrsurvey` 0.8.0.
 

@@ -2,7 +2,7 @@
 title: "How to calculate percentages for a survey question in Python"
 description: >
   Turn the answers to a survey question into counts and percentages in Python
-  with one line of ezrsurvey on a pandas DataFrame, then sort, group, re-base
+  with one line of ezrsurvey on a pandas DataFrame, then sort, group, re-base,
   and check the result.
 jupyter: python3
 ---
@@ -189,8 +189,7 @@ ez.calc_percentage(survey, "demo_job", sort="desc").pipe(ez.plot_bars)
 ## Saving the table
 
 `save_data()` writes the table to the file that we name. The ending of the
-file name sets the format. `.xlsx` gives an Excel file (this needs the `excel`
-extra, `pip install "ezrsurvey[excel]"`), and `.csv` gives a plain text table.
+file name sets the format. `.xlsx` gives an Excel file, and `.csv` gives a plain text table.
 
 ```python
 ez.calc_percentage(survey, "demo_gender").pipe(ez.save_data, "gender.xlsx")

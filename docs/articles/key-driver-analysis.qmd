@@ -96,9 +96,8 @@ ez.calc_importance(survey, "nps_value", ez.starts_with("ratings_"),
 ```
 
 The order is the same as with relative weights, and that speaks for the
-result. `method="forest"` uses a random forest (this needs the `drivers`
-extra, `pip install "ezrsurvey[drivers]"`), which also sees effects that are
-not straight lines.
+result. `method="forest"` uses a random forest, which also sees effects that
+are not straight lines.
 
 ## The same numbers by hand
 

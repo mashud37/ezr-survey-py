@@ -27,7 +27,7 @@ jobs:
       - uses: quarto-dev/quarto-actions/setup@v2
 
       - name: Install the package and the site tools
-        run: pip install -e ".[all,docs]"
+        run: pip install -e ".[docs]"
 
       - name: Write the reference pages
         run: quartodoc build

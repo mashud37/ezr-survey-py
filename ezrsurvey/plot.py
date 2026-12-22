@@ -1,4 +1,4 @@
-"""Draw the survey deck's charts as static plotnine figures: bars, stacked ratings, NPS, gauges, the importance/performance matrix and quote treemaps. Layout decisions follow the R package exactly."""
+"""Draw the survey deck's charts as static plotnine figures: bars, stacked ratings, NPS, gauges, the importance/performance matrix, and quote treemaps. Layout decisions follow the R package exactly."""
 
 import math
 
@@ -87,7 +87,7 @@ def consistent_bar_width(n_items):
 
 
 def auto_bar_layout(labels, n_items, request):
-    """Choose orientation, wrap width, label size and sort direction for plot_bars().
+    """Choose orientation, wrap width, label size, and sort direction for plot_bars().
 
     Args:
         labels: The bar labels, as text.
@@ -96,7 +96,7 @@ def auto_bar_layout(labels, n_items, request):
             and ``wrap`` and ``label_size`` (None to decide here).
 
     Returns:
-        A dict with ``orientation``, ``wrap``, ``sort`` and ``size``.
+        A dict with ``orientation``, ``wrap``, ``sort``, and ``size``.
     """
     lengths = [len(label) for label in labels if not is_missing(label)]
     max_label = max(lengths) if lengths else 0
@@ -194,9 +194,9 @@ def plot_bars(  # lint-style: ignore FN001,FN003
     value : str
         Value column. Default "pct".
     orientation : str
-        "auto" (default), "cols" (vertical) or "bars" (horizontal).
+        "auto" (default), "cols" (vertical), or "bars" (horizontal).
     sort : str
-        "auto" (default), "none", "asc" or "desc".
+        "auto" (default), "none", "asc", or "desc".
     wrap : int, optional
         Label wrap width in characters. None uses ``bar_wrap_cols`` /
         ``bar_wrap_bars`` for the chosen orientation.
@@ -418,7 +418,7 @@ def plot_rating_grid(data=None, prefix=None, levels=None, digits=2, **kwargs):  
     The one-line form of `plot_stacked_rating()` for the common case: a block of
     columns sharing a prefix, each asking the same rating question about a
     different feature or brand. Tabulates the block, tidies the question names,
-    numbers the answers by their position on the scale and stacks the result.
+    numbers the answers by their position on the scale, and stacks the result.
 
     A wording that is not on the scale cannot be numbered, so it is reported
     rather than silently dropped into an unlabelled segment, and two different
@@ -561,7 +561,7 @@ def rating_score_text(score):
 
 
 def gauge_scale(scale):
-    """Band layout, axis limits and score format for one gauge scale."""
+    """Band layout, axis limits, and score format for one gauge scale."""
     if scale == "nps":
         return {"bands": bands_nps_score(), "lo": -100, "hi": 100, "fmt": nps_score_text}
     return {"bands": bands_rating_3(), "lo": 1, "hi": 5, "fmt": rating_score_text}
@@ -590,7 +590,7 @@ def format_edges(values):
 
 
 def gauge_rows(score, scale, centre, height):
-    """The bands, ticks and marker of one gauge, drawn around the row at `centre`."""
+    """The bands, ticks, and marker of one gauge, drawn around the row at `centre`."""
     bands = scale["bands"]
     rects = []
     for start, end, colour, label in zip(bands["from"], bands["to"], bands["colour"], bands["label"]):
@@ -618,7 +618,7 @@ def gauge_rows(score, scale, centre, height):
 
 
 def gauge_layout(scores, scales, height):
-    """Geometry for every gauge row: bands, marker, break numbers and the label beside it.
+    """Geometry for every gauge row: bands, marker, break numbers, and the label beside it.
 
     Args:
         scores: The scores, keyed by gauge label; the first is drawn on top.
@@ -626,7 +626,7 @@ def gauge_layout(scores, scales, height):
         height: Bar thickness.
 
     Returns:
-        A dict with ``rects``, ``markers`` and ``ticks`` data frames, and the
+        A dict with ``rects``, ``markers``, and ``ticks`` data frames, and the
         ``ybreaks`` and ``ylabels`` of the rows.
     """
     rects = []
@@ -827,8 +827,7 @@ def plot_ipm(model, title=None, repel=True, bands=None):  # lint-style: ignore F
     high-performance features (upper right) are strengths to protect. The
     performance axis runs over the scale the bands describe; a point outside it
     is reported, and `rescale_bands()` moves the bands onto the scale the answers
-    were collected on. Uses adjustText (the ``repel`` extra) for
-    non-overlapping labels when it is installed.
+    were collected on. Uses adjustText for non-overlapping labels.
 
     Parameters
     ----------
@@ -941,7 +940,7 @@ def plot_quotes_tree(data, label="comment", area="length", colour="black"):
     length, so a slide can show real customer voice at a glance. Each quote is
     wrapped and sized to fill its tile. Pair it with `sample_comments()` or
     `sample_comments_diverse()`, which produce the ``comment`` / ``length``
-    columns it expects. Needs the ``quotes`` extra (squarify).
+    columns it expects.
 
     Parameters
     ----------

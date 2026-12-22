@@ -39,11 +39,11 @@ currency is named `from_`, because `from` is a reserved word in Python.
 
 In one real open salary survey of 26,232 people, nine thousand people wrote
 "United States", eight thousand wrote "USA", two and a half thousand wrote
-"US", and several hundred more wrote "U.S.", "Usa" or "usa". Matching on the
+"US", and several hundred more wrote "U.S.", "Usa", or "usa". Matching on the
 name as it was typed resolved about half of the column.
 
 `recode_region()` simplifies the answer before it looks it up. Capital
-letters, punctuation, accents and a leading "the" all stop mattering. Then a
+letters, punctuation, accents, and a leading "the" all stop mattering. Then a
 table of the spellings that people actually use is tried.
 
 The table carries the constituent countries of the United Kingdom. A
@@ -81,7 +81,7 @@ ez.recode_region(["Viet Nam",
 
 Accents are removed letter by letter by the package itself, and this is not
 left to the operating system. A name with an accent therefore matches in the
-same way on Windows, macOS and Linux.
+same way on Windows, macOS, and Linux.
 
 ```{python}
 ez.recode_region(["Côte d'Ivoire", "Réunion", "Türkiye"])

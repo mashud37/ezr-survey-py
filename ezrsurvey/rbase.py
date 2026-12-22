@@ -1,4 +1,4 @@
-"""Reproduce the base R behaviours the port depends on: vectors, text, rounding, sorting, binning, messages and user folders. Every other module leans on these so results match R's."""
+"""Reproduce the base R behaviours the port depends on: vectors, text, rounding, sorting, binning, messages, and user folders. Every other module leans on these so results match R's."""
 
 import math
 import os
@@ -445,7 +445,7 @@ def r_user_dir(which):
     """The folder R's tools::R_user_dir("ezrsurvey", which) names, so R and Python share it.
 
     Args:
-        which: "config", "data" or "cache".
+        which: "config", "data", or "cache".
 
     Returns:
         The folder as a Path; it is not created here.

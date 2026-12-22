@@ -103,7 +103,7 @@ def inches(value):
 
 
 def layout_props(doc):
-    """Every placeholder of every layout: master, layout, type, label and geometry in inches."""
+    """Every placeholder of every layout: master, layout, type, label, and geometry in inches."""
     rows = []
     for master in doc.slide_masters:
         master_label = master_name(master)
@@ -309,8 +309,7 @@ def report_new(format="pptx", template=None, style="elevated", slide_numbers=Tru
     placeholders, so any organisation template works; see `report_layouts()`
     for what yours contains. For a quick deck from a list of charts and tables,
     `report_deck()` does the whole thing in one call; for a document-driven
-    workflow, `scaffold_report()` gives you a Quarto template instead. Needs
-    the ``reports`` extra.
+    workflow, `scaffold_report()` gives you a Quarto template instead.
 
     Parameters
     ----------
@@ -324,7 +323,7 @@ def report_new(format="pptx", template=None, style="elevated", slide_numbers=Tru
         Built-in template used when no template is set. "elevated" (default) is
         the styled deck: a navy/gold identity with a full-bleed navy cover,
         navy section dividers, a navy title over one slim rule on every content
-        slide and slide numbers in the corner. "plain" is the same widescreen
+        slide, and slide numbers in the corner. "plain" is the same widescreen
         deck with no decoration.
     slide_numbers : bool
         If True (default), every content slide added with `report_add_slide()`
@@ -721,7 +720,7 @@ def report_slide(doc, title=None, content=None, layout=None, master=None, **kwar
     layout, master : str, optional
         Passed to `report_add_slide()`; None auto-selects.
     **kwargs
-        Passed on to `report_add_plot()`, `report_add_table()` or
+        Passed on to `report_add_plot()`, `report_add_table()`, or
         `report_add_text()` depending on `content`.
 
     Returns

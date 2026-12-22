@@ -52,7 +52,7 @@ def resolve_brand_family():
 def theme_transparent():
     """Transparent-background theme fragment.
 
-    A small theme fragment that makes the plot, panel and legend backgrounds
+    A small theme fragment that makes the plot, panel, and legend backgrounds
     transparent. Add it to any theme for slide-friendly exports; the
     `transparent` argument of `theme_ezrsurvey()` applies it for you.
 
@@ -84,7 +84,7 @@ def theme_ezrsurvey(base_size=BASE_SIZE, base_family=None, transparent=False):  
     chart junk, bold centred titles, and faint gridlines only where you ask for
     them. The base `theme_ezrsurvey()` strips gridlines entirely (best for bar
     charts that carry their own data labels); the `theme_ezrsurvey_x()`,
-    `theme_ezrsurvey_y()` and `theme_ezrsurvey_xy()` variants add back faint
+    `theme_ezrsurvey_y()`, and `theme_ezrsurvey_xy()` variants add back faint
     major gridlines on the named axes. ``transparent=True`` makes the
     backgrounds transparent for slides. All the ``plot_*()`` helpers apply one of
     these for you.
@@ -99,7 +99,7 @@ def theme_ezrsurvey(base_size=BASE_SIZE, base_family=None, transparent=False):  
         Base font family. None (default) uses the brand body font when one is
         set and installed (see `use_brand()`), else "sans-serif".
     transparent : bool
-        Make the plot, panel and legend backgrounds transparent. Default False.
+        Make the plot, panel, and legend backgrounds transparent. Default False.
 
     Returns
     -------

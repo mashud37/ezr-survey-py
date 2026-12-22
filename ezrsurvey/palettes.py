@@ -249,7 +249,7 @@ def scale_fill_nps(**kwargs):
     """NPS group fill scale.
 
     Maps the NPS-group coding from `nps_group()` ("-1" detractor, "0" passive,
-    "1" promoter) onto the ``pal_nps`` red, amber and green palette, so the
+    "1" promoter) onto the ``pal_nps`` red, amber, and green palette, so the
     colours carry their usual meaning. Used by `plot_nps()`.
 
     Parameters

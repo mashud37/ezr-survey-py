@@ -1,7 +1,7 @@
 ---
 title: "How to calculate top 2 box scores for Likert scale data in Python"
 description: >
-  Calculate top 2 box scores, percentages and mean ratings for Likert scale
+  Calculate top 2 box scores, percentages, and mean ratings for Likert scale
   survey questions in Python with ezrsurvey on a pandas DataFrame, and plot the
   whole block as stacked bars in one line.
 jupyter: python3
@@ -53,7 +53,7 @@ answer on the scale gets a 1, and the best answer gets a 5.
 DataFrame and the shared start of the column names.
 
 ```{python}
-#| fig-alt: "Stacked bar chart of six rated features in the practice survey, best first: atmosphere 3.57, speed 3.48, venue 3.08, safety 2.88, value 2.86, commentary 2.58. Each bar is split into the shares answering very good, good, ok, bad and very bad."
+#| fig-alt: "Stacked bar chart of six rated features in the practice survey, best first: atmosphere 3.57, speed 3.48, venue 3.08, safety 2.88, value 2.86, commentary 2.58. Each bar is split into the shares answering very good, good, ok, bad, and very bad."
 ez.plot_rating_grid(survey, "ratings_")
 ```
 
@@ -100,7 +100,7 @@ The top 2 box score of the venue is 38%. That is the sum of the 27% and the
 
 ## Mean rating
 
-`calc_summary()` gives the mean, the median and the standard deviation of the
+`calc_summary()` gives the mean, the median, and the standard deviation of the
 scores.
 
 ```{python}

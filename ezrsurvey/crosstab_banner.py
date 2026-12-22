@@ -1,4 +1,4 @@
-"""Build the market-research banner table: questions down the side, groups across the top, an Overall column first. Long runs report progress, confirm automatic selections and can resume from a checkpoint."""
+"""Build the market-research banner table: questions down the side, groups across the top, an Overall column first. Long runs report progress, confirm automatic selections, and can resume from a checkpoint."""
 
 import glob
 import hashlib
@@ -431,10 +431,10 @@ def run_blocks(data, specs, settings, saved):
         data: The survey data.
         specs: The stub questions, from stub_specs().
         settings: The run's options.
-        saved: The checkpoint path, fingerprint and what an earlier run finished.
+        saved: The checkpoint path, fingerprint, and what an earlier run finished.
 
     Returns:
-        The finished question labels, their long blocks and their row keys.
+        The finished question labels, their long blocks, and their row keys.
     """
     d_all = data.assign(**{".all": "Overall"})
     state = {"finished": list(saved["finished"]), "blocks": list(saved["blocks"]), "row_keys": list(saved["row_keys"])}
@@ -610,7 +610,7 @@ def crosstab_banner(  # lint-style: ignore FN001,FN003
     max_levels : int
         When `rows` / `cols` are omitted, the largest number of distinct answers
         a categorical variable may have to be used automatically (default 20).
-        Bigger categorical variables, identifier columns and free-text are
+        Bigger categorical variables, identifier columns, and free-text are
         skipped; numeric scales are always kept as stub rows, and
         binary-encoded columns (an option label or blank) as banner groups.
     long : bool

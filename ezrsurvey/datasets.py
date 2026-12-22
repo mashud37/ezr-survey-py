@@ -17,7 +17,7 @@ an affectionate Star Wars parody used throughout the ezrsurvey examples and
 tests. A latent enjoyment drives correlated attribute ratings and the recommend
 score, the demographics use international-standard categories (ISO/IEC 5218 sex,
 ISCED education, ILO labour-force status, ISIC sectors, ISO 3166 countries), and
-the multi-select, sponsor and open-text columns mirror the shapes the helpers
+the multi-select, sponsor, and open-text columns mirror the shapes the helpers
 consume. Blanks and "Prefer not to answer" responses are sprinkled in so
 cleaning helpers have something to do. A DataFrame with 1,000 rows and 32
 columns: respondent_id, collector, demo_age, demo_gender, demo_edu,
@@ -34,13 +34,13 @@ drives the worded attribute ratings and the recommend score together. A
 DataFrame with 800 rows and 25 columns: patron_id, demo_age, demo_gender,
 demo_country, region, social_class, occupation, household_size, weekly_spend
 (shillings), payment, transport, visit_frequency (Never .. Always), recommend
-(0-10), five worded ratings_* columns, six reasons_* multi-select columns and
+(0-10), five worded ratings_* columns, six reasons_* multi-select columns, and
 the open-text comment.""",
     "country_region": """Country to region lookup.
 
 Maps country names to a world region and a finer subregion, used by
 recode_region() and add_region(). A DataFrame with 255 rows: country, iso2
-(ISO 3166-1 alpha-2, missing for Kosovo), iso3, region and subregion. Namibia's
+(ISO 3166-1 alpha-2, missing for Kosovo), iso3, region, and subregion. Namibia's
 alpha-2 code is the two letters "NA", not a missing value.""",
     "currency_rates": """Currency exchange-rate snapshot.
 

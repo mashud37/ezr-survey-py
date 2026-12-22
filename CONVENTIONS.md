@@ -63,8 +63,8 @@ rather than the pandas or numpy equivalent where the two disagree:
 - **Progress, confirmation and checkpoints** follow R's section 9: announce before each item, stay
   silent and never prompt outside an interactive session, checkpoint after each item through a
   `.part` file, and delete only the checkpoints the package named itself.
-- **Optional dependencies** are extras (`drivers`, `excel`, `reports`, `quotes`, `repel`) imported
-  inside the function that needs them, failing with a `pip install` hint.
+- **Dependencies** are all installed by `pip install ezrsurvey`, with no extras. Packages that R
+  keeps in Suggests are still imported inside the function that needs them, with R's install hint.
 - **Charts are static**: plotnine, rendered to images. Nothing interactive.
 
 ## 5. Differences the language forces
@@ -73,7 +73,7 @@ rather than the pandas or numpy equivalent where the two disagree:
 |---|---|---|---|
 | `convert_currency()`, `add_currency()` | `from` | `from_` | `from` is a Python keyword |
 | `add_currency()` | bare name is a column, quoted string a constant | a string naming a column of `data` is a column, any other string a constant | Python strings cannot tell the two apart |
-| `read_labelled()` | question wording in each column's `label` attribute; reads through haven | in `frame.attrs["labels"]`; reads through pyreadstat (extra `labelled`) | pandas columns carry no attributes |
+| `read_labelled()` | question wording in each column's `label` attribute; reads through haven | in `frame.attrs["labels"]`; reads through pyreadstat | pandas columns carry no attributes |
 | `sample_comments_diverse()` | `lambda` | `lambda_` | `lambda` is a Python keyword |
 | `export_xlsx()` | tables named or not, in argument order | unnamed tables first, then named ones | Python puts keyword arguments after positional ones |
 | `read_folder()` | `locale = readr::locale(...)` | `encoding=` | pandas takes the encoding directly |

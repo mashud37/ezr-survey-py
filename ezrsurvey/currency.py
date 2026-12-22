@@ -61,7 +61,7 @@ def convert_currency(amount, from_, to="USD", rates=None):  # lint-style: ignore
     (units per US dollar); pass your own `rates` for up-to-date or custom
     figures. Because rates share the USD base, any pair is converted as a
     cross-rate through USD automatically: a conversion is
-    ``amount / rate(from) * rate(to)``. `amount`, `from_` and `to` are
+    ``amount / rate(from) * rate(to)``. `amount`, `from_`, and `to` are
     vectorised and recycled, so you can convert a whole column with per-row
     source currencies at once. Codes are upper-cased and resolved through a
     small alias map ("RMB" to "CNY", "EURO" to "EUR", ...), and any unknown code
