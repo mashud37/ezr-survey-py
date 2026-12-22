@@ -1,0 +1,234 @@
+---
+title: "How to repeat the same survey report for every wave in Python"
+description: >
+  Write a survey report once and run it again on every new wave in Python:
+  read a folder of yearly files, weight each wave, and get one table of all
+  the waves, with ezrsurvey, pandas, and the free EU-SILC public microdata.
+jupyter: python3
+execute:
+  freeze: true
+---
+
+```{python}
+#| include: false
+import os
+
+os.chdir(os.environ["SILC_DIR"])
+```
+
+Many surveys ask the same questions again every year. Each new wave arrives
+as another file, and the report has to be made again. We can write the
+report once, as a few lines that read every file in a folder. When the next
+wave arrives, we put its file into the folder and run the same lines again.
+
+```sh
+pip install ezrsurvey
+```
+
+```{python}
+import ezrsurvey as ez
+
+households = ez.read_folder("silc",
+                            pattern=r"h_EUSILC\.csv$",
+                            all_character=False)
+
+register = ez.read_folder("silc",
+                          pattern=r"d_EUSILC\.csv$",
+                          all_character=False)
+register = register[["DB010", "DB030", "DB090"]]
+
+households = households.merge(register,
+                              left_on=["HB010", "HB030"],
+                              right_on=["DB010", "DB030"],
+                              how="left")
+households["difficulty"] = households["HS120"].map(
+  lambda answer: "With difficulty" if answer <= 2 else "Without difficulty",
+  na_action="ignore")
+
+table = ez.calc_percentage(households, "difficulty",
+                           by="HB010",
+                           digits=1,
+                           weights="DB090")
+table[table["difficulty"] == "With difficulty"]
+```
+
+Each row is one year. `wpct` is the weighted share of households that make
+ends meet with great difficulty or with difficulty.
+
+## The data
+
+The European Union Statistics on Income and Living Conditions (EU-SILC) ask
+households in every member state about their income and how they live.
+Eurostat, the statistical office of the European Union, publishes public
+microdata of this survey for training, and anyone may download them without
+registering. There is one file for each country, and it holds the waves from
+2004 to 2013. We download the file for Austria and unzip it into a folder.
+
+```python
+import urllib.request
+import zipfile
+
+url = "https://ec.europa.eu/eurostat/documents/203647/16979414/AT_PUF_EUSILC.zip/96eaa4a3-762a-66e2-7a71-7459d329a762?t=1686929857578"
+
+urllib.request.urlretrieve(url, "AT_PUF_EUSILC.zip")
+
+zipfile.ZipFile("AT_PUF_EUSILC.zip").extractall("silc")
+```
+
+```{python}
+sorted(os.listdir("silc"))[:8]
+```
+
+Each wave comes as four files. The `h` file holds the answers of each
+household, and the `d` file holds the register of the households with their
+weights. The files are fully synthetic. Eurostat simulated them from the
+real survey, so they have the same columns and similar answers, but they do
+not describe real households. We use them to build and test the report. The
+same lines run unchanged on the real files, which researchers can request
+from Eurostat.
+
+## Reading a whole folder at once
+
+`read_folder()` reads every file in a folder whose name matches `pattern` and
+stacks the files into one table. A column `file` records which file each row
+came from. By default, `read_folder()` reads every column as text, because
+survey exports do not always agree on their columns. These files are clean,
+so we keep the numbers as numbers with `all_character=False`.
+
+```{python}
+households["file"].value_counts().sort_index()
+```
+
+Ten files give ten waves. The question that we report on is HS120, "Thinking
+of your household's total income, is your household able to make ends meet?".
+The answers run from 1 ("With great difficulty") to 6 ("Very easily").
+
+```{python}
+answers = {1: "With great difficulty",
+           2: "With difficulty",
+           3: "With some difficulty",
+           4: "Fairly easily",
+           5: "Easily",
+           6: "Very easily"}
+
+households["ends_meet"] = households["HS120"].map(answers)
+
+ez.calc_percentage(households[households["HB010"] == 2008], "ends_meet",
+                   levels=list(answers.values()),
+                   digits=1,
+                   weights="DB090")
+```
+
+## Weighting each wave
+
+The household weight `DB090` sits in the register file, so we join the two
+files by year (`HB010` and `DB010`) and by household number (`HB030` and
+`DB030`). We keep only these three columns of the register, so that no column
+is in both files. `weights="DB090"` uses the weight column for one call.
+
+In 2008, `wpct` differs from `pct` by less than half a point. In 2012 and
+2013, the synthetic weights take only nine different values, so the weighted
+and unweighted shares are almost the same in those years.
+
+The weights are scaled to a mean of 1 across all waves together. This does
+not change the share within any one year, because the share is a ratio of
+weights within that year.
+
+## One table of all the waves
+
+`by="HB010"` gives one block of rows for each year. Keeping the rows for
+`"With difficulty"` leaves one row for each year, and a chart shows how the
+share moves from wave to wave.
+
+```{python}
+from plotnine import aes, geom_line, geom_point, ggplot, labs, scale_x_continuous
+
+yearly = table[table["difficulty"] == "With difficulty"]
+
+(ggplot(yearly, aes(x="HB010", y="wpct"))
+ + geom_line()
+ + geom_point()
+ + scale_x_continuous(breaks=list(range(2004, 2014)))
+ + labs(x="",
+        y="Households in difficulty (%)"))
+```
+
+## The report as one function
+
+The steps above become a function of the folder. When the file for the next
+wave goes into the folder, the same call gives the same table with one more
+row.
+
+```{python}
+def ends_meet_report(folder):
+    households = ez.read_folder(folder,
+                                pattern=r"h_EUSILC\.csv$",
+                                all_character=False)
+    register = ez.read_folder(folder,
+                              pattern=r"d_EUSILC\.csv$",
+                              all_character=False)
+    register = register[["DB010", "DB030", "DB090"]]
+    households = households.merge(register,
+                                  left_on=["HB010", "HB030"],
+                                  right_on=["DB010", "DB030"],
+                                  how="left")
+    households["difficulty"] = households["HS120"].map(
+      lambda answer: "With difficulty" if answer <= 2 else "Without difficulty",
+      na_action="ignore")
+    table = ez.calc_percentage(households, "difficulty",
+                               by="HB010",
+                               digits=1,
+                               weights="DB090")
+    return table[table["difficulty"] == "With difficulty"]
+
+
+ends_meet_report("silc")
+```
+
+## The same result by hand
+
+For one year, the weighted share is the sum of the weights of the households
+in difficulty, divided by the sum of the weights of all households that
+answered. The package returns the same number as our calculation by hand.
+
+```{python}
+answered_2008 = households[(households["HB010"] == 2008) & households["HS120"].notna()]
+
+in_difficulty = answered_2008["HS120"] <= 2
+
+round(100 * answered_2008.loc[in_difficulty, "DB090"].sum() / answered_2008["DB090"].sum(), 1)
+```
+
+```{python}
+yearly[yearly["HB010"] == 2008]
+```
+
+## Checking the result
+
+Three things show us that the report read every wave and weighted each one.
+First, the table has one row for each of the ten files. Second, every
+household found its weight in the register, so no weight is missing.
+
+```{python}
+households["DB090"].isna().sum()
+```
+
+Third, the weighted share for 2008 equals our sum by hand. The data are
+synthetic, so the shares are not the official figures for Austria. Eurostat
+publishes those figures from the real survey.
+
+## Where to next
+
+- Reading SPSS and Stata files with their labels, and a published figure
+  reproduced:
+  [How to analyse European Social Survey data in Python](survey-european-social-survey.qmd).
+- Percentages by group:
+  [How to calculate percentages for a survey question in Python](survey-percentages.qmd).
+- The same steps in R:
+  [How to repeat the same survey report for every wave in R](https://mashud37.github.io/ezr-research/ezr-survey/articles/survey-repeat-every-wave.html).
+
+## Source
+
+Eurostat (2023). *EU statistics on income and living conditions (EU-SILC),
+public microdata, Austria, 2004 to 2013*. Synthetic data, downloaded from
+<https://ec.europa.eu/eurostat/web/microdata/public-microdata>.

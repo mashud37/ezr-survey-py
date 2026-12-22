@@ -1,0 +1,141 @@
+---
+title: "How to analyse survey results in Python with an AI assistant"
+description: >
+  Ask an AI assistant to analyse survey data in Python with ezrsurvey, so
+  that the code it writes is short enough to read, check, and keep, and so
+  that a colleague can run the same steps in R.
+jupyter: python3
+---
+
+AI assistants write analysis code quickly. Asked to analyse a survey, an
+assistant often writes many lines of pandas, with its own helper functions
+and its own way of rounding. The code may run, but a person then has to read
+every line to know whether it is right. When we ask the assistant to use
+ezrsurvey instead, each step of the analysis is one call with a name that
+says what it does. The code becomes short enough for a person to read,
+check, and keep.
+
+```sh
+pip install ezrsurvey
+```
+
+We give the assistant a prompt like this one.
+
+```text
+Analyse the survey in the DataFrame `survey` with the Python package
+ezrsurvey (import ezrsurvey as ez). Its functions are listed at
+https://mashud37.github.io/ezr-survey-py/llms.txt. Use one ezrsurvey call
+for each step and write no helper functions of your own. Give me the
+regions of the respondents and the Net Promoter Score for each region.
+```
+
+Code like the following is what we want back.
+
+```{python}
+import ezrsurvey as ez
+
+survey = ez.podracing_survey
+
+ez.calc_percentage(survey, "region")
+```
+
+```{python}
+ez.calc_nps(survey, "nps_value", by="region")
+```
+
+`podracing_survey` is a practice dataset that comes with the package. It
+holds the answers of 1,000 simulated fans of a racing series. Two lines
+answer the two questions in the prompt, and a person can read both of them.
+
+## Telling the assistant about the package
+
+An assistant knows the most common packages, but it may not know ezrsurvey
+or its newest functions. The documentation site has a file called
+`llms.txt`, a plain list of every help page that assistants can read. Its
+address in the prompt lets the assistant look up the functions and their
+arguments before it writes any code. When an assistant cannot open web
+pages, we can paste the help page of a function into the prompt instead.
+
+## A prompt that gives readable code
+
+Four things in a prompt make the code that comes back easier to check.
+
+- The prompt names the data and the package, so that the assistant does not
+  invent a dataset or reach for another library.
+- The prompt asks for one ezrsurvey call for each step, so that each line of
+  the code is one step of the analysis.
+- The prompt forbids helper functions of the assistant's own, because each
+  new function is new code that a person has to check.
+- The prompt asks for the question that we want answered, and not for "an
+  analysis", so that the code stays as short as the question.
+
+## Reading the code that comes back
+
+Each call names the table and the column that it works on. `calc_nps()`
+counts the people who answered 9 or 10 as promoters and the people who
+answered 0 to 6 as detractors. The score is the share of promoters minus the
+share of detractors. `by="region"` gives one row for each region. The help
+page of each function says what it returns, so a person who reads the code
+can look up any line that is unclear.
+
+## The same result the long way
+
+Without the package, the assistant has to write the definition of the score
+itself. Code like this is what it often writes.
+
+```{python}
+def net_promoter_score(answers):
+    answers = answers.dropna()
+    promoters = (answers >= 9).mean()
+    detractors = (answers <= 6).mean()
+    return round(100 * (promoters - detractors))
+
+
+survey.groupby("region")["nps_value"].apply(net_promoter_score)
+```
+
+The numbers are the same. Every line of this version is a place where a
+mistake can hide, such as `> 9` in place of `>= 9`, or blank answers counted
+as detractors. The definition is also written again in every project, by
+every assistant, in a slightly different way. With ezrsurvey, the definition
+lives in one place, it is tested, and its help page says what it does.
+
+## Checking the assistant's work
+
+We check the code that comes back in the same way as code from a colleague.
+First, we read each call and its arguments. Second, we recompute one number
+in a different way, as in the section above. Third, we ask how precise the
+numbers are. `diagnose()` reports the margin of error of a share or a mean.
+Here it gives the mean answer from 0 to 10 in each region, with its margin of
+error. A difference between two regions that is smaller than these margins
+may be due to chance.
+
+```{python}
+ez.use_dataset(survey)
+
+ez.diagnose("nps_value", by="region")
+```
+
+## The same steps in R
+
+ezrsurvey exists in R and in Python with the same functions, arguments, and
+results. A colleague who works in R can run the same analysis from the same
+lines, and an assistant can translate the code from one language to the
+other without changing what it does.
+
+```r
+library(ezrsurvey)
+
+calc_percentage(podracing_survey, region)
+
+calc_nps(podracing_survey, nps_value, by = region)
+```
+
+## Where to next
+
+- The Net Promoter Score in detail:
+  [How to calculate the Net Promoter Score in Python](net-promoter-score.qmd).
+- The margin of error:
+  [How to calculate the margin of error for a survey percentage in Python](survey-margin-of-error.qmd).
+- The same steps in R:
+  [How to analyse survey results in R with an AI assistant](https://mashud37.github.io/ezr-research/ezr-survey/articles/survey-analysis-ai-assistant.html).

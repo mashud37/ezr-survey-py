@@ -17,7 +17,11 @@ from ezrsurvey.families import FAMILIES
 ROOT = Path(__file__).resolve().parent.parent
 DATASETS = {"podracing_survey", "shopping_survey", "country_region", "currency_rates"}
 PALETTES = {"pal_neutral", "pal_nps", "pal_rating", "pal_sequential_blue"}
-ARTICLES = sorted(path.name for path in (ROOT / "docs" / "articles").glob("*.qmd"))
+ARTICLES = sorted(
+    path.name
+    for path in (ROOT / "docs" / "articles").glob("*.qmd")
+    if "freeze: true" not in path.read_text(encoding="utf-8")
+)
 PYTHON_CELL = re.compile(r"```\{python\}\n(.*?)```", re.S)
 
 

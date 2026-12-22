@@ -27,6 +27,9 @@ website:
           - articles/net-promoter-score.qmd
           - articles/survey-margin-of-error.qmd
           - articles/survey-weighting-raking.qmd
+          - articles/survey-european-social-survey.qmd
+          - articles/survey-repeat-every-wave.qmd
+          - articles/survey-analysis-ai-assistant.qmd
           - articles/key-driver-analysis.qmd
           - articles/banner-tables.qmd
           - articles/countries-and-currency.qmd
